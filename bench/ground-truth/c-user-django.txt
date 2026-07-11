@@ -1,0 +1,407 @@
+# Frozen C_user (secondary commit-accounting denominator) for django.
+# Mechanical classifier (see bench/scoring.md, 'C_user classifier'); frozen before any generation run.
+# kept 404 of 759 commits (355 excluded as non-user-facing)
+b5a6c93a18 Refs #34355 -- Removed support for positional arguments in BaseConstraint per deprecation timeline.
+ba90b76c6e Refs #32339 -- Removed transitional form renderers per deprecation timeline.
+6b271ef21d Refs #34547 -- Removed DatabaseOperations.field_cast_sql() per deprecation timeline.
+8081557508 Refs #22569 -- Made request required in ModelAdmin.lookup_allowed() per deprecation timeline.
+1e331911a8 Refs #34609 -- Removed support for calling format_html() without arguments per deprecation timeline.
+9cb1ffa67b Refs #35090 -- Removed support for django.urls.register_converter() overriding existing converters p
+9a3f86e960 Refs #34380 -- Changed the URLField default scheme to https and removed FORMS_URLFIELD_ASSUME_HTTPS 
+0a0f9b4acc Refs #16055 -- Removed get_joining_columns()/get_reverse_joining_columns() methods per deprecation t
+b4bc393b23 Refs #33817 -- Removed support for cx_Oracle per deprecation timeline.
+55f71b195b Removed ChoicesMeta per deprecation timeline.
+817bc5800b Refs #33651 -- Removed Prefetch.get_current_queryset() and get_prefetch_queryset() per deprecation t
+6c120508b6 Refs #34462 -- Removed ModelAdmin.log_deletion() and LogEntryManager.log_action() per deprecation ti
+f3a2509a54 Refs #34983 -- Removed django.utils.itercompat per deprecation timeline.
+4104dafdf3 Removed django.contrib.gis.geoip2.GeoIP2.coords() per deprecation timeline.
+8d695bf510 Removed django.contrib.gis.geoip2.GeoIP2.open() per deprecation timeline.
+d5fec03dad Refs #35060 -- Removed passing positional arguments to Model.save()/asave() per deprecation timeline
+4968f0012e Refs #35058 -- Removed OGRGeometry.coord_dim setter per deprecation timeline.
+85750bd2f8 Refs #35234 -- Removed CheckConstraint.check per deprecation timeline.
+bc3f3031d8 Refs #35405 -- Removed FieldCacheMixin.get_cache_name() per deprecation timeline.
+17ae61a5d4 Refs #35326 -- Removed FileSystemStorage.OS_OPEN_FLAGS per deprecation timeline.
+7bc88c3c15 Advanced deprecation warnings for Django 6.0.
+37373d9ae9 Increased the default PBKDF2 iterations for Django 6.0.
+d8f093908c Fixed #35448 -- Fixed formatting of test --debug-sql output.
+c28f821c90 Fixed broken link in django/core/handlers/asgi.py comment.
+61dae11df5 Fixed #36017 -- Used EmailValidator in urlize to detect emails.
+f5772de696 Fixed #36005 -- Dropped support for Python 3.10 and 3.11.
+22fc151bb8 Fixed #36107 -- Adjusted UNNEST bulk_create strategy to opt-out sized arrays.
+626d77e52a Fixed #36116 -- Optimized multi-column ForwardManyToOne prefetching.
+a76035e925 Refs #36042 -- Consolidated composite expression checks in BaseExpression.
+00c690efbc Fixed #36117 -- Raised ValueError when providing composite expressions to case / when.
+322785b08c Refs #24529 -- Added replace_migration hook to MigrationLoader.
+64b1ac7292 Fixed #24529 -- Allowed double squashing of migrations.
+e262d5355d Fixed #36114 -- Fixed link visibility when list_display_links field contains only whitespace.
+9a1f18635f Fixed #36125 -- Switched docs to use chat.djangoproject.com when referencing the Discord server.
+23c960a98e Refs #27674 -- Removed unused GIS icons.
+29ba75e6e5 Fixed #36013 -- Removed use of IDNA-2003 in django.utils.html.
+2c47207b3c Fixed #36010 -- Avoided touching mo files while checking writability.
+330d89d4fe Fixed #36111 -- Fixed test --debug-sql crash on Oracle when no prior query has executed.
+8eca4077f6 Fixed #36109 -- Fixed RecursionError when stacking FilteredRelation joins.
+d9af197801 Refs #36005 -- Bumped minimum supported versions of 3rd-party packages.
+72ff18d41c Fixed #36120 -- Raised FieldError when targeting a composite primary key field with QuerySet.update(
+efec74b908 Fixed #36122 -- Raised FieldError when updating with composite reference value.
+5a2c1bc07d Fixed #36118 -- Accounted for multiple primary keys in bulk_update max_batch_size.
+c6ace896a2 Fixed #36155 -- Improved error handling when annotate arguments require an alias.
+12b9ef38b3 Fixed #36121 -- Allowed customizing the admin site password change form.
+cbb0812683 Fixed #35235 -- Removed caching of BaseExpression._output_field_or_none.
+89e28e13ec Fixed #36119 -- Fixed UnicodeEncodeError when attaching a file with 8bit Content-Transfer-Encoding.
+4608d34b34 Fixed #36088 -- Avoided unnecessary DEFAULT usage on bulk_create().
+d15454a6e8 Fixed #36140 -- Allowed BaseUserCreationForm to define non required password fields.
+198b30168d Fixed #36135 -- Fixed reverse GenericRelation prefetching.
+5f30fd2358 Refs #36036 -- Added support for GEOSHasM.
+8ff1399f06 Fixed #36058 -- Refactored SpatialRefSysMixin.srs to use cached_property.
+b1324a680a Fixed #36055 -- Prevented overlap of object-tools buttons and page header in the admin.
+1330cb5705 Fixed #36069 -- Fixed the delete button position in TabularInlines.
+1f33f21fca Fixed #36165 -- Made PostgreSQL's SchemaEditor._delete_index_sql() respect the "sql" argument.
+db7b1ae9f6 Refs #22997 -- Prevented requesting a default value for auto fields.
+2598b371a9 Fixed #35677 -- Avoided non-sticky filtering of prefetched many-to-many.
+b13b8684a0 Fixed #36061 -- Added migration support for ManyToManyField.through_fields.
+089deb82b9 Fixed #36025 -- Fixed re-aliasing of iterable (in/range) lookups rhs.
+0bac41fc7e Refs #34975 -- Removed unnecessary lookups.In.get_refs().
+17160819f3 Fixed #36105 -- Dropped support for MariaDB 10.5.
+c326cfe3b1 Refs #373 -- Delegated Tuple compilation to compiler.
+a0a765ddeb Refs #36148 -- Relied on a feature switch to define tuple lookups support.
+4a3ad9eebb Fixed #36148 -- Enabled native tuple comparison lookups on SQLite 3.37+ and Oracle 23.4+.
+44ccd20375 Refs #35515 -- Refactored internal `get_and_report_namespace` in the shell command.
+0597e8ad1e Refs #35515 -- Fixed shell command verbose output when auto-importing 0 or 1 object.
+41239fe34d Fixed #36149 -- Allowed subquery values against tuple exact and in lookups.
+8561100425 Fixed #36181 -- Allowed Subquery usage in __in lookups against composite pks.
+d386405e04 Refs #36181 -- Removed the obsolete SubqueryConstraint machinery.
+eb70aafdba Reverted "Fixed #35803 -- Added support for Collect, GeoHash, and IsValid on MariaDB 11.7+."
+54a902c6e8 Reverted "Refs #35803 -- Added support for __coveredby GIS lookup on MariaDB 11.7+."
+0ee842bb45 Fixed #36146 -- Recorded applied/unapplied migrations recursively.
+05002c153c Fixed #36182 -- Returned "?" if all parameters are removed in querystring template tag.
+56e23b2319 Fixed #36158 -- Refactored shell command to improve auto-imported objects reporting.
+df2c4952df Fixed #36173 -- Stabilized identity of Concat with an explicit output_field.
+dc69a63f84 Fixed #35967 -- Deferred test suite fixtures serialization after all dbs setup.
+2d34ebe49a Refs #35967 -- Deprecated BaseDatabaseCreation.create_test_db(serialize).
+c07ba43c4b Refs #35704 -- Used copy.replace() in Operation.reduce() methods.
+2fa1f99ab4 Fixed #36178 -- Applied consistent object quoting in admin delete confirmation page.
+0d1dd6bba0 Fixed #36191 -- Truncated the overwritten file content in FileSystemStorage.
+efb7f9ced2 Refs #36005 -- Used datetime.UTC alias instead of datetime.timezone.utc.
+727731d76d Fixed #36179 -- Unhexed entries and removed duplicates in auth/common-passwords.txt.gz.
+91bebf1adb Refs #31170 -- Added JavaScript tests for RelatedObjectLookups.js.
+51398f8bd5 Fixed #31170 -- Added change event trigger to dismissRelatedLookupPopup.
+c3a23aa02f Fixed #36197 -- Fixed improper many-to-many count() and exists() for non-pk to_field.
+0bf412111b Fixed #35167 -- Delegated to super() in JSONField.get_db_prep_save().
+d764487e79 Refs #35999 -- Removed #django IRC channel reference from README.rst.
+86493307f9 Fixed #35908 -- Retired the django-developers and django-users mailing lists.
+65c46d6932 Fixed #35358, Refs #35234 -- Renamed _check() methods to check() for constraints.
+f7017db92c Fixed #35839 -- Fixed crash when adding GeneratedField with db_comment on MySQL.
+51cab4ad51 Fixed #35705 -- Added Rotate GIS database function to rotate geometries.
+240421c7c4 Fixed #36186 -- Added forloop.length variable within a template for loop.
+ff3aaf036f Applied Black's 2025 stable style.
+fc30355107 Fixed #36198 -- Implemented unresolved transform expression replacement.
+4b977a5d72 Fixed #35444 -- Added generic support for Aggregate.order_by.
+1759c1dbd1 Refs #35444 -- Deprecated contrib.postgres.OrderableAggMixin.
+c09bceef68 Fixed #36217 -- Restored pre_save/post_save signal emission via LogEntry.save() for single-object de
+9a729fb61a Clarified cryptic comment in django/core/cache/backends/redis.py.
+55d89e25f4 Fixed CVE-2025-26699 -- Mitigated potential DoS in wordwrap template filter.
+de1117ea8e Fixed #36224 -- Fixed shell imports when settings not configured.
+2a5aca38bb Fixed #35487 -- Removed CASCADE from RemoveField() on PostgreSQL.
+9120a19c4e Fixed #36066 -- Documented that Q objects can be used directly in annotations.
+f480d5d3ed Fixed #36201 -- Caught ValidationError in ModelChoiceField/ModelMultipleChoiceField.clean().
+e44e8327d3 Used _expression_refs_exclude() hook in CheckConstraint/UniqueConstraint.validate().
+c1257350ca Fixed #36222 -- Fixed ExclusionConstraint validation crash on excluded fields in condition.
+ab148c02ce Fixed #33579 -- Specialized exception raised on forced update failures.
+8df5ce80d2 Fixed #36177 -- Added a trailing newline to JSON serializer. (#19232)
+5183f7c287 Fixed #35816 -- Handled parsing of scientific notation in DTL. (#19213)
+0ebea6e5c0 Fixed #35676 -- Made BaseModelForm validate constraints that reference an InlineForeignKeyField.
+2ae3044d9d Fixed #35945 -- Added async interface to Paginator.
+27b68bcadf Fixed #36234 -- Restored single_object argument to LogEntry.objects.log_actions().
+1823a80113 Fixed #33537 -- Made test database cloning on MySQL reraise unexpected errors.
+e804a07d76 Fixed #36252 -- Handled duplicate automatic imports in the shell command.
+6a9db1e626 Fixed #34865 -- Released memory earlier than garbage collection on database wrapping layers.
+90fc762948 Refs #36138 -- Cleaned up duplicate code in mail_admins()/mail_managers().
+afbb8c709d Handled WebDriverException from Chrome driver version 113+.
+ec7044c706 Fixed #36000 -- Deprecated HTTP as the default protocol in urlize and urlizetrunc.
+e295033144 Fixed #36138 -- Changed ADMINS and MANAGERS settings to lists of strings.
+5adadf6e8c Fixed #36266 -- Renamed HIDE_PRODUCTION_WARNING environment variable to DJANGO_RUNSERVER_HIDE_WARNIN
+b1c1fd33ed Improved and reorganized querystring template tag docstring and ref docs.
+0b4f2d8d39 Fixed #36268 -- Added leading `?` in every querystring template tag result.
+7164f08047 Fixed #36271 -- Raised TemplateSyntaxError when using a relative template path with an unknown origi
+fecca298a2 Fixed #36276 -- Omitted size=None from ArrayField.deconstruct().
+334677ad57 Fixed #35452 -- Deprecated orphans being more than or equal to page_size in pagination.
+9608678704 Fixed #36262 -- Made GeneratedField.db_persist a required key-word argument.
+a39c28706a Fixed #35529 -- Added support for positional arguments in querystring template tag.
+77b4ecbd53 Fixed #36260 -- Made bulk_create() work with DB-generated primary keys.
+7d9aab8da0 Refs #36260 -- Moved _is_pk_set checks into _prepare_for_bulk_create().
+d5c19f9b32 Fixed #34819 -- Made GenericForeignKey prefetching use matching pk representations.
+0d92428d77 Refs #34619 -- Corrected selector description in the admin.
+9aabe7eae3 Fixed #35440 -- Simplified parse_header_parameters by leveraging stdlid's Message.
+849f8307a5 Fixed #34917 -- Underlined links in the main content area of the admin.
+a0f50c2a48 Refs #34619 -- Fixed labels width in FilteredSelectMultiple in the admin.
+c1a4fccf53 Fixed #36239 -- Fixed a crash in ManyToManyField.through_fields check when to model is invalid.
+281910ff8e Fixed warnings per flake8 7.2.0.
+02a5cbfe76 Refs #36055 -- Prevented overlap of object-tools buttons and page header in the admin on small scree
+126417be43 Fixed #36265 -- Added support for serialization of ZoneInfo instances in migrations.
+6888375c53 Fixed #22977 -- Added system check for clashing managers and reverse related fields.
+c972af69e2 Refs #28909 -- Simplified code using unpacking generalizations.
+12385b4fa7 Fixed #36283 -- Reverted "Fixed #35798, Refs #31641 -- Prevented admin navigation sidebar loading fl
+a0fb35eb72 Fixed #36184 -- Allowed migrating forward to squashed migrations.
+a245604277 Fixed #36284, Refs #31170 -- Ensured related lookup popups are closed properly.
+00c68f03b5 Fixed #36267 -- Fixed contenttypes shortcut() view crash with an invalid object_id for a UUIDField p
+39e2297210 Fixed CVE-2025-27556 -- Mitigated potential DoS in url_has_allowed_host_and_scheme() on Windows.
+3ae049b26b Fixed #35980 -- Updated setuptools to normalize package names in built artifacts.
+543e17c440 Fixed #36292 -- Fixed crash when aggregating over a group mixing transforms and references.
+f7f38f3a0b Fixed #36290 -- Made TupleIn() lookup discard tuples containing None.
+019acad112 Fixed #36255 -- Renamed the admin action button for improved accessibility.
+764af7a3d6 Fixed #36289 -- Fixed bulk_create() crash with nullable geometry fields on PostGIS.
+12b771a1ec Fixed #36299 -- Prevented field selection on QuerySet.alias() after values().
+8ad3e80e88 Fixed #36298 -- Truncated the overwritten file content in file_move_safe().
+71a19a0e47 Fixed #36301 -- Fixed select_for_update(of) crash when using values()/values_list().
+1429e722f2 Sorted imports in django/templatetags/tz.py per isort.
+21f8be76d4 Fixed #36288 -- Addressed improper handling of duplicates in values_list().
+494d2dc316 Fixed #36274 -- Added support for run_before and atomic in MigrationWriter.
+6ef0f5bc27 Americanized some spellings.
+098c8bc99c Disabled Chrome browser pop-ups that were interfering with selenium tests.
+4a293eff6f Fixed #28050 -- Added template name to TemplateSyntaxError.
+8a0ad1ebe3 Refs #35959 -- Added render_password_as_hash auth template tag for password rendering.
+d755a98b84 Fixed #35959 -- Displayed password reset button in admin only when user has sufficient permissions.
+1831f7733d Fixed #36326 -- Added CompositePrimaryKey support in QuerySet.raw().
+1bc805e23b Fixed #36331 -- Reverted "Fixed #36055 -- Prevented overlap of object-tools buttons and page header 
+19067fe85a Simplified UserManager.with_perm() by using get_backends().
+760121dcb1 Fixed #35801 -- Prevented collision of senders with non-overlapping lifetimes.
+1e9db35836 Fixed #36341 -- Preserved whitespaces in wordwrap template filter.
+0596263c31 Fixed #36309 -- Made email alternatives and attachments pickleable.
+045110ff30 Refs #36326 -- Fixed QuerySet.raw() crash on models with CompositePrimaryKey on Oracle.
+fbdbccf27a Fixed #36312 -- Removed invalid size units for svg in Safari.
+3babda775d Fixed #36346 -- Removed outdated section about the threaded option in Oracle driver.
+bc21bc4282 Fixed #18296 -- Created missing custom target directory for startproject and startapp.
+65bbdbd10b Fixed #36354 -- Removed JavaScript workaround for browsers lacking `:has()` CSS support.
+8ef4e0bd42 Fixed #36360 -- Fixed QuerySet.update() crash when referring annotations through values().
+4c75858135 Refs #36052, #32234 -- Removed create_test_table_with_composite_primary_key flag in favor of using C
+07100db6f4 Fixed #36358 -- Corrected introspection of composite primary keys on SQLite.
+66f9eb0ff1 Fixed #36357 -- Skipped unique_together in inspectdb output for composite primary keys.
+1fb3f57e81 Fixed #36281 -- Used async-safe write in ASGIHandler.read_body().
+9f3419b519 Fixed CVE-2025-32873 -- Mitigated potential DoS in strip_tags().
+358fd21c47 Fixed #36143 -- Made max_query_params respect SQLITE_LIMIT_VARIABLE_NUMBER.
+384cdf0f7a Fixed #36363 -- Added field names to admin duplicated fields error hint.
+84e91262d6 Fixed #36295, Refs #24305 -- Allowed overriding GenericForeignKey fields on abstract models.
+69ab6e5896 Fixed #36207 -- Cleared cached ForeignObject relations via refresh_from_db().
+8be0c0d690 Fixed #36373 -- Fixed select_related() crash on foreign object for a composite pk.
+825ddda26a Fixed #33174 -- Fixed migrations crash for model inheriting from Generic[T].
+f920937c8a Fixed #35518 -- Optimized RoutePattern by using string operations for converter-less routes.
+0f94ecd49d Refs #36383, #26151 -- Corrected spelling of DeconstructibleSerializer.
+4647e2b866 Refs #36383 -- Extended DeconstructibleSerializer to support non-identifier keyword arguments.
+6e36f7f784 Fixed #36383 -- Improved migration serialization for functools.partial objects.
+a8716f3c4c Refs #36085 -- Moved compile_json_path to BaseDatabaseOperations.
+8620a3b0c7 Fixed #36085 -- Added JSONField support for negative array indexing on SQLite.
+8638d8bf74 Fixed #36273 -- Moved Index system checks from Model to Index.check().
+8bc3dd8727 Fixed #35507 -- Improved accessibility of search and filter elements in the admin changelist.
+24693a144f Fixed #35852 -- Fixed intcomma locale-aware formatting of string number representations.
+87ab54b488 Fixed #35829 -- Updated admin icons using Font Awesome Free version 6.7.2.
+e03e5c751c Fixed #33312 -- Raised explicit exception when copying deferred model instances.
+994dc6d8a1 Fixed #36392 -- Raised ValueError when subquery referencing composite pk selects too many columns.
+1ba5fe19ca Fixed #36348 -- Fixed handling multiple nested url()s in ManifestStaticFilesStorage.
+802baf5da5 Fixed #36388 -- Made QuerySet.union() return self when called with no arguments.
+ddb8529415 Fixed #34262 -- Added support for AnyValue for SQLite, MySQL, Oracle, and Postgresql 16+.
+8c27911386 Refs #35829 -- Made cosmetic edits to django/contrib/admin/static/admin/img/README.md.
+1704c49a9b Fixed #36390 -- Deprecated RemoteUserMiddleware subclasses missing aprocess_request().
+b8e5a8a9a2 Fixed #36404 -- Fixed Aggregate.filter using OuterRef.
+c2615a0500 Fixed #36405 -- Fixed Aggregate.order_by using OuterRef.
+e29272bbbd Removed unreachable check for None in TruncBase.convert_value().
+90429625a8 Fixed #36423 -- Prevented filter_horizontal buttons from intercepting form submission.
+953095d1e6 Fixed #36060 -- Prevented IntegrityError in bulk_create() with order_with_respect_to.
+26313bc219 Fixed #36416 -- Made QuerySet.in_bulk() account for composite pks in id_list.
+c075508b4d Fixed #36411 -- Made HttpRequest.get_preferred_type() consider media type parameters.
+08187c94ed Fixed #36432 -- Fixed a prefetch_related crash on related target subclass queryset.
+a07ebec559 Fixed CVE-2025-48432 -- Escaped formatting arguments in `log_response()`.
+68c9f7e0b7 Fixed #36407 -- Ensured default value is cast in Case expressions used in ORDER BY clause.
+f0a87895ff Fixed #36435 -- Made CaptureQueriesContext restore reset_queries conditionally.
+cf1a80fc2d Added validation to BaseSpatialFeatures.has_<Func>_function.
+ff835f439c Refs CVE-2025-48432 -- Made SuspiciousOperation logging use log_response() for consistency.
+9579517552 Refs CVE-2025-48432 -- Prevented log injection in remaining response logging.
+c1fa3fdd04 Fixed #36419 -- Ensured for_save was propagated when resolving expressions.
+cf5f36bf90 Fixed #36446 -- Restored "q" in internal MediaType.params property.
+75cd4fc8e3 Removed default value for app_configs in system check functions.
+bd65e82831 Fixed #36442 -- Cloned FilteredRelation before rename_prefix_from_q.
+f2f6046c0f Fixed #25706 -- Refactored geometry widgets to remove inline JavaScript.
+830e69a868 Fixed #36433 -- Fixed constraint validation crash when condition uses a ForeignKey attname.
+12c1557060 Fixed #36447 -- Selected preferred media type based on quality.
+104cbfd44b Fixed #36453 -- Made When.condition resolve with for_save=False.
+1a03a984ab Fixed #36380 -- Deferred SQL formatting when running tests with --debug-sql.
+74b31cd26b Fixed #32770 -- Added system check to ensure django.contrib.postgres is installed when using its fea
+1520870c4a Fixed #36437 -- Improved accessibility of messages in admin.
+db4d65f8be Fixed #36467 -- Removed leading whitespaces from Set-Cookie header values in WSGIHandler.
+22506b2c16 Fixed #36465, Refs #35816 -- Disallowed '+' and '-' characters in template variable names.
+56f468681a Refs #35038 -- Reduced CreateModel/AlterConstraint operations when optimizing migrations.
+8ede411a81 Fixed #36152 -- Deprecated use of "%" in column aliases.
+f5df7ed7e6 Removed @skipUnlessDBFeature silencing of nonexistent features.
+54402a7529 Removed @skipIfDBFeature silencing of nonexistent features.
+b2407e4d7d Fixed #35305 -- Avoided recreating constraints on fields renamed via db_column.
+7091801e04 Fixed #36471 -- Added support for __coveredby GIS lookup and Collect, GeoHash, IsValid on MariaDB 12
+68a45d9a80 Fixed #36386 -- Added styles and icons for INFO and DEBUG messages in the admin.
+23529b6627 Fixed #36478 -- Fixed inconsistent mail attachment handling.
+29f5e1e97d Fixed #35595, #35962 -- Removed indexes and constraints before fields in migrations.
+3f59711581 Fixed #36366 -- Improved accessibility of pagination in the admin.
+d63241ebc7 Fixed #15727 -- Added Content Security Policy (CSP) support.
+ff0ff98d42 Refs #15727 -- Updated AdminSeleniumTestCase to use ContentSecurityPolicyMiddleware.
+192bc7a7be Fixed #36464 -- Fixed "__in" tuple lookup on backends lacking native support.
+7feafd79a4 Fixed #35846 -- Ensured consistent path ordering in ManifestStaticFilesStorage manifest files.
+6df19412aa Refs #27236 -- Removed references to removed index_together migration methods.
+426be74022 Refs #35844, #35945 -- Used asgiref.sync.iscoroutinefunction() instead of deprecated asyncio.iscorou
+a8912e4383 Updated asgiref dependency.
+0fe218842e Fixed #36502 -- Restored UNNEST strategy for foreign key bulk inserts on PostgreSQL.
+f42b89f1bf Fixed #36477, Refs #36163 -- Added @deprecate_posargs decorator to simplify deprecation of positiona
+a5cd84ad20 Fixed #35680 -- Added automatic imports of common utilies to shell management command.
+fc793fc303 Fixed #36163 -- Deprecated most positional arguments in django.core.mail.
+449b9f9aee Fixed #35728 -- Computed error messages in assertions only on test failures.
+be8c9b19ba Fixed #36456 -- Improved content type negotiation in technical 500 error response.
+e767bd6838 Refs #35680 -- Sorted shell default autoimports to prevent isort mismatches.
+6aa05fd232 Triggered window resize to fix layout issues.
+a5b0a618c3 Fixed #28696 -- Added GeometryType GIS database function and __geom_type lookup.
+896fa85b02 Fixed #36230 -- Improved color contrast for blockquote in admin.
+49cb481f3d Added message to TypeError exceptions in GEOS WKTReader and WKBReader.
+14fc2e9703 Improved consistency of GEOS error messages.
+5488530a27 Fixed #36377 -- Added hints support to CreateExtension and subclasses.
+e709301000 Fixed #36282 -- Used prefetched values in ForwardManyToOneDescriptor from indirect ancestors.
+78fac1b047 Fixed #36226 -- Accepted str or bytes for password and salt in password hashers.
+a8536e33da Refs #36138 -- Corrected ADMINS setting format in django/conf/global_settings.py comment.
+77d455ae73 Standardized how method_decorator is used in contrib.auth views and admin.
+1ecf6889ca Removed double spaces after periods and within phrases.
+55b0cc2131 Refs #36500 -- Shortened some long docstrings and comments.
+69a93a88ed Refs #36500 -- Rewrapped long docstrings and block comments via a script.
+78298b5162 Refs #36500 -- Corrected rewrapped long lines fixed via a script.
+3ad0e759a6 Fixed #36500 -- Set flake8 max-doc-length config to 79 columns.
+d90bea1b06 Fixed #36516, Refs #36366 -- Fixed changelist footer layout with list_editable and list_filter.
+9ab1991689 Fixed #35581 -- Updated django.core.mail to Python's modern email API.
+1a7fc0f65d Fixed #36438 -- Made MigrationAutodetector remove generated fields before their base fields.
+45ba7683a6 Refs #36438 -- Made FieldOperation.references_field() detect references in GeneratedField.expression
+0a4999b422 Fixed #36522 -- Added support for filtering composite pks using a tuple of expressions.
+d4dd3e503c Fixed #36519 -- Made center template filter consistent for even/odd padding.
+d55979334d Fixed #36531 -- Added forkserver support to parallel test runner.
+65ab92f6a8 Fixed writer_name deprecation warning in docutils 0.22+.
+94c2f3b993 Fixed #36055 -- Prevented overlap of object-tools buttons and page header in the admin.
+792ca148a2 Fixed #36528, Refs #34917 -- Removed role="button" from object-tools links.
+6ea3319079 Fixed #36511 -- Ensured filters came before table in keyboard navigation in admin changelist.
+748ca0a146 Fixed #36439 -- Optimized acheck_password by using sync_to_async on verify_password.
+079d31e698 Fixed #34871, #36518 -- Implemented unresolved lookups expression replacement.
+8914f4703c Fixed #35972 -- Fixed lookup crashes after subquery annotations.
+9cec8d9f55 Fixed #36535 -- Ensured compatibility with docutils 0.19 through 0.22.
+2013092b69 Fixed #36530 -- Extended fields.E347 to check for ManyToManyField involving CompositePrimaryKey on e
+0a262c8407 Fixed #36537 -- Ensured unique HTML IDs for geometry widget option scripts in the admin.
+6537732585 Fixed #36079 -- Fixed text size of TabularInline object titles.
+6142e3f347 Fixed #26583 -- Silenced individual clashing name warnings in collectstatic's default verbosity.
+fd569dd45b Fixed #36210, Refs #36181 -- Allowed Subquery usage in further lookups against composite pks.
+31a43c571f Fixed #36540 -- Updated request.auser() in contrib.auth.alogin() and contrib.auth.alogout().
+c1aa4a7a79 Fixed #36525 -- Silenced individual deleted file messages in collectstatic --clear's default verbosi
+181e3bd71c Refs #36210 -- Corrected output_field comparison in Subquery.resolve_expression().
+80cc9994d1 Remove unused OneToOneField from DatabaseWrapper.data_types.
+2c99fbcf95 Fixed #36368 -- Prevented duplicate locale paths and write_po_file calls in makemessages.
+a9b07cec03 Fixed #35924 -- Removed the "choose/remove all" button icons in the FilteredSelectMultiple widget.
+5e06b97095 Fixed #36410 -- Added support for Template Partials to the Django Template Language.
+e1671278e8 Fixed #36490 -- Avoided unnecessary transaction in bulk_create.
+5eca562ac3 Refs #36490 -- Simplified QuerySet._batched_insert returning fields handling.
+8b229b4dbb Refs #31123 -- Simplified create_contentypes().
+4187da258f Fixed #35892 -- Supported Widget.use_fieldset in admin forms.
+f02b49d2f3 Fixed #27489 -- Renamed permissions upon model renaming in migrations.
+cd7554e551 Fixed #36561 -- Used request.auser() in contrib.auth.aupdate_session_auth_hash().
+7063d31cc3 Refs #35303 -- Made small optimizations in alogout() and aget_user().
+fb0d463b1f Fixed #36382 -- Confirmed support for GDAL 3.11.
+a2ce4900a6 Fixed #36430 -- Removed artificially low limit on single field bulk operations on SQLite.
+d3cf24e9b4 Refs #36430, #36416, #34378 -- Simplified batch size calculation in QuerySet.in_bulk().
+ed7c1a5640 Fixed #36560 -- Prevented UpdateCacheMiddleware from caching responses with Cache-Control 'no-cache'
+f2a6c0477f Fixed #36399 -- Added support for multiple Cookie headers in HTTP/2 for ASGIRequest.
+aae7836cc0 Refs #36366 -- Fixed page number layout in admin pagination on small screens.
+dd15f7dabb Clarified "inline foreign key" to avoid confusion with generated fields in django/forms/models.py.
+0b2493a0da Fixed #36558, Refs #36366 -- Fixed the "show all" link hover styling in admin pagination.
+b3166e1e15 Refs #35530 -- Corrected deprecation message in auth.alogin().
+836894f27a Refs #470 -- Adjusted Field.db_returning to be backend agnostic.
+3ba24c18e7 Fixed #36251 -- Avoided mutating form Meta.fields in BaseInlineFormSet.
+0246f47888 Fixed #36546 -- Deprecated django.utils.crypto.constant_time_compare() in favor of hmac.compare_dige
+43e4d0a142 Fixed #36485 -- Added lint-docs check in Tox and GitHub Actions.
+3e7aedfb2e Fixed #36556 -- Fixed TabularInline width overflowing the page.
+d0e4dd5cdd Fixed #36572 -- Revert "Fixed #36546 -- Deprecated django.utils.crypto.constant_time_compare() in fa
+d8426f64a7 Fixed #36577 -- Removed obsolete try-except for GIS layermapping imports.
+a9fe98d5bd Fixed #35533 -- Prevented urlize creating broken links given a markdown link input.
+41ff30f6f9 Refs #36520 -- Ensured only the header value is passed to parse_header_parameters for multipart requ
+dc4ee99152 Refs #27222 -- Implemented BaseDatabaseOperations.return_insert_columns()/fetch_returned_insert_rows
+292b9e6fe8 Refs #27222 -- Adapted RETURNING handling to be usable for UPDATE queries.
+550822bcee Fixed #36532 -- Added Content Security Policy view decorators to override or disable policies.
+0be1c4575b Fixed #34624 -- Removed change, delete, and view buttons for non-Select widgets in RelatedFieldWidge
+eaaf01c96a Refs #34624 -- Changed RedirectAdmin to use a Select widget for the site field.
+2d453a2a68 Refs #36152 -- Suppressed duplicate warning when using "%" in alias via values().
+bb7a7701b1 Fixed #36431 -- Returned tuples for multi-column ForeignObject in values()/values_list().
+5171171709 Fixed CVE-2025-57833 -- Protected FilteredRelation against SQL injection in column aliases.
+3485599ef0 Refs #36559 -- Ran template partial source tests in debug mode only.
+d82f25d3f0 Fixed #36559 -- Respected verbatim and comment blocks in PartialTemplate.source.
+e197953f11 Refs #34989 -- Ensured the Content-Length header is set when redirect with APPEND_SLASH.
+34bd3ed944 Refs #36559, #35667 -- Used skip_file_prefixes in PartialTemplate.source warning.
+bad03eb108 Fixed #36481 -- Fixed QuerySet.update concrete fields check.
+c595af6545 Fixed #36578, Refs #35791 -- Ensured inline delete icon scales and stays centered in the admin.
+2a636118da Fixed #36564 -- Changed DEFAULT_AUTO_FIELD from AutoField to BigAutoField.
+41bc48ac1e Fixed #36603 -- Optimized check order in LoginRequiredMiddleware.
+7b26b64a63 Refs #35667 -- Cached Django file prefixes for warnings.
+55a0073b3b Refs #27222 -- Refreshed GeneratedFields values on save() initiated update.
+94680437a4 Fixed #27222 -- Refreshed model field values assigned expressions on save().
+e7740780d0 Renamed local variables in CsrfViewMiddleware._origin_verified() for clarity.
+6e89271a85 Refs #27489 -- Made RenamePermission() operation respect database.
+0e0b4214c3 Fixed #36589 -- Made assertTemplateUsed/NotUsed track full path for PartialTemplate.
+424e0d8697 Fixed #36520 -- Reverted "Fixed #35440 -- Simplified parse_header_parameters by leveraging stdlid's 
+8c621e9642 Fixed #36580 -- Fixed constraint validation crash when condition uses a ForeignObject.
+e059bbec96 Refs #27222 -- Deduplicated db_returning fields in Model.save().
+e08fa42fa6 Fixed #36426 -- Added support for further iterables in prefetch_related_objects().
+218f69f05e Fixed #28041 -- Added Lexeme expression to contrib.postgres.search.
+4289966d1b Fixed #35859 -- Added background Tasks framework interface.
+2063c88c34 Fixed #36606 -- Optimized QuerySet.values_list(flat=True) without fields.
+606fc35279 Fixed #36083 -- Ran system checks in ParallelTestSuite workers.
+1e7728888d Fixed #36601 -- Fixed color contrast of FilteredSelectMultiple widget chosen labels in TabularInline
+4fcc2883fa Refs #27222 -- Restored Model.save()'s refreshing of db_returning fields even if a value is set.
+b931156c20 Refs #35859 -- Removed support for Task enqueuing on transaction commit.
+16ae193550 [6.0.x] Bumped version for 6.0 alpha 1 release.
+359c1c6ff9 [6.0.x] Fixed #36488 -- Fixed merging of query strings in RedirectView.
+ffac97bf63 [6.0.x] Fixed #36612 -- Fixed a KeyTextTransform crash on MySQL against annotations.
+9575f813af [6.0.x] Fixed #35453 -- Made ManyToManyField.concrete False.
+5d00bbd41d [6.0.x] Fixed #36609 -- Added Haitian Creole (ht) language.
+e0f328d790 [6.0.x] Fixed #36264 -- Excluded proxy neighbors of parents from deletion collection when keep_paren
+db2f206ee1 [6.0.x] Fixed #36434 -- Preserved unbuffered stdio (-u) in autoreloader child.
+f8e91d0104 [6.0.x] Fixed #36491 -- Fixed crash in ParallelTestRunner with --buffer.
+015150999d [6.0.x] Fixed #36587 -- Clarified usage of `list.insert()` for upload handlers.
+4ceaaee7e0 [6.0.x] Fixed CVE-2025-59681 -- Protected QuerySet.annotate(), alias(), aggregate(), and extra() aga
+af067f56c1 [6.0.x] Fixed CVE-2025-59682 -- Fixed potential partial directory-traversal via archive.extract().
+ec81e68000 [6.0.x] Fixed #36636, Refs #15902 -- Removed session-based storage reference from set_language() doc
+d0d2dd7706 [6.0.x] Fixed #35961 -- Migrated license metadata in pyproject.toml to conform PEP 639.
+c4309f4627 [6.0.x] Fixed #36646 -- Added compatibility for oracledb 3.4.0.
+86e7406cfb [6.0.x] Fixed #36660 -- Fixed a regression in descending Index local field checks.
+0fa339ce71 [6.0.x] Fixed #36611, Refs #36580 -- Added system check for multicolumn ForeignObject in Meta.indexe
+b077982b3e [6.0.x] Refs #31223 -- Added __class_getitem__() to SetPasswordMixin.
+28c95a35fb [6.0.x] Fixed #36648, Refs #33772 -- Accounted for composite pks in first()/last() when aggregating.
+094797ae50 [6.0.x] Fixed #36659 -- Fixed flatpage content selector in admin forms.css.
+5c114ce2d8 [6.0.x] Fixed 36622 -- Prevented LazyObject FileField storages from evaluating at boot time.
+887e897287 [6.0.x] Bumped minimum isort version to 7.0.0.
+a27c2ef906 [6.0.x] Refs #35844 -- Doc'd Python 3.14 compatibility.
+f5b6ed7820 [6.0.x] Fixed #36470 -- Prevented log injection in runserver when handling NOT FOUND.
+bb4fcf5f67 [6.0.x] Fixed #36656 -- Avoided truncating async streaming responses in GZipMiddleware.
+da9f73c579 [6.0.x] Fixed #36677 -- Fixed scheduling of system checks in ParallelTestSuite workers.
+a956e39b38 [6.0.x] Bumped version for 6.0 beta 1 release.
+f647d864c2 [6.0.x] Fixed #35095 -- Clarified Swiss number formatting in docs/topics/i18n/formatting.txt.
+69386758ef [6.0.x] Fixed #36678 -- Limited retries in ParallelTestRunner.
+e217139f53 [6.0.x] Fixed #36596 -- Made parallel test runner respect django_test_skips and django_test_expected
+953d31028a [6.0.x] Fixed #36696 -- Fixed NameError when inspecting functions with deferred annotations.
+12042b8978 [6.0.x] Fixed #36704 -- Fixed system check error for proxy model with a composite pk.
+6e13348436 [6.0.x] Fixed CVE-2025-64458 -- Mitigated potential DoS in HttpResponseRedirect/HttpResponsePermanen
+06dd38324a [6.0.x] Fixed CVE-2025-64459 -- Prevented SQL injections in Q/QuerySet via the _connector kwarg.
+a3f3a81f33 [6.0.x] Refs CVE-2025-64459 -- Avoided propagating invalid arguments to Q on dictionary expansion.
+ca82428442 [6.0.x] Fixed #36710 -- Fixed a regression in urlize for multipart domain names.
+5ae8659cb5 [6.0.x] Fixed #36730 -- Fixed constraint validation crash for excluded FK attnames.
+569f455b58 [6.0.x] Fixed #36141 -- Checked for applied replaced migrations recursively.
+ef4715ef69 [6.0.x] Fixed #36733 -- Escaped attributes in Stylesheet.__str__().
+4413e15380 [6.0.x] Bumped version for 6.0 release candidate 1 release.
+161e543485 [6.0.x] Fixed #36748 -- Filtered non-standard placeholders from UNNEST queries.
+ab8ba62dbb [6.0.x] Skipped scripts/ folder from built release artifacts.
+aa8cbe051d [6.0.x] Added scripts for building and releasing Django artifacts.
+abb9aab00e [6.0.x] Added GitHub Actions linter (zizmor).
+3a493d4545 [6.0.x] Addressed unpinned-uses zizmor finding.
+a9367c262f [6.0.x] Configured dangerous-triggers zizmor rule.
+abce629946 [6.0.x] Fixed #36751 -- Fixed empty filtered aggregation crash over annotated queryset.
+ce7d65fc81 [6.0.x] Fixed #36743 -- Increased URL max length enforced in HttpResponseRedirectBase.
+9f07cfb88c [6.0.x] Added script to archive EOL stable branches.
+2e3953f0a2 [6.0.x] Refs #36743 -- Corrected docstring for DisallowedRedirect.
+ec7327453d [6.0.x] Fixed #36712 -- Evaluated type annotations lazily in template tag registration.
+56aea00c3c [6.0.x] Fixed CVE-2025-13372 -- Protected FilteredRelation against SQL injection in column aliases o
+1dbd07a608 [6.0.x] Fixed CVE-2025-64460 -- Corrected quadratic inner text accumulation in XML serializer.
+36b5f39d93 [6.0.x] Bumped version for 6.0 release.

@@ -1,0 +1,7107 @@
+# Raw commit list: curl/curl curl-8_14_1..curl-8_15_0
+# Commits: 334 (chronological, oldest first). Head tag curl-8_15_0 committed 2025-07-16.
+# Fields per commit: full SHA + author date / full commit message / files touched.
+
+========
+commit e67a500841c019f8ab8102f4f8525a302f425cdb
+date: 2025-06-04
+message:
+  test1117: reduce write delays
+  
+  Test1117 seems to verify that a response, incoming slowly, is read
+  completely before sending another request on the same connection.
+  
+  The previsou write delay of 1000ms made the test last 23+ seconds.
+  A delay of 100ms seems to achieve the same test on modern machines, but
+  the overall run time is less than 3 seconds.
+  
+  Closes #17530
+files (1):
+  tests/data/test1117
+
+========
+commit 34d694f89c9269bb23b9f71f58b88062142dcc5b
+date: 2025-06-05
+message:
+  SCP/SFTP: avoid busy loop after EAGAIN
+  
+  The ssh libraries do not reveal if they still have data buffered from
+  the peer. Only when their buffers are read empty can curl be sure that
+  it is safe to rely on socket polling.
+  
+  This change adds detection of EGAIN on receive in the transfer loop and
+  allows SFTP/SCP transfers to avoid a busy loop in such a case (which
+  should happen often when CPU exceeds network bandwidth).
+  
+  Closes #17533
+files (1):
+  lib/transfer.c
+
+========
+commit 68c02e6ab7dbe8eee6651873ea60a1303b0c3d22
+date: 2025-06-05
+message:
+  CI: fix OpenBSD tests stall
+  
+  impacket could not be used as it neeeds package six
+  
+  - openbsd does not find python3, add package six
+  - http2-server.pl: only warn about unknown parameter if not empty string
+  
+  Closes #17532
+files (2):
+  .github/workflows/non-native.yml
+  tests/http2-server.pl
+
+========
+commit 614313f12f75824f488dce6236e5669dee9b1dee
+date: 2025-06-05
+message:
+  system.h: remove some macros
+  
+  Since curl_off_t is always 64 bit these days, we can simplify and avoid
+  using some macros.
+  
+  Closes #17498
+files (14):
+  docs/libcurl/symbols-in-versions
+  include/curl/system.h
+  lib/curl_ntlm_core.c
+  lib/curl_setup.h
+  lib/progress.c
+  lib/smb.c
+  lib/uint-bset.c
+  src/config2setopts.c
+  src/tool_cb_prg.c
+  src/tool_cb_see.c
+  src/tool_filetime.c
+  src/tool_progress.c
+  tests/libtest/lib517.c
+  tests/libtest/lib557.c
+
+========
+commit fae57843466aba9e060d4a7c9653a9adf8463fde
+date: 2025-06-05
+message:
+  docs/examples: add ftp-delete.c
+  
+  To show how to delete a single file after a transfer
+  
+  Closes #17540
+files (2):
+  docs/examples/Makefile.inc
+  docs/examples/ftp-delete.c
+
+========
+commit 3035b8e7a40f41f87c41a38abaf6c4ff804b35fd
+date: 2025-06-05
+message:
+  INSTALL.md: cygwin details and add source code link
+  
+  Added more details to help with cygwin install, adding links to curl
+  source code where relevant to help save people a little time.
+  
+  Closes #17485
+files (1):
+  docs/INSTALL.md
+
+========
+commit 0b2619cb7f86e2ed413be42ba39ff6f8db8fd520
+date: 2025-06-05
+message:
+  curl.h: make CURLSSLOPT_* symbols defined as longs
+  
+  Help users get them used right.
+  
+  Closes #17535
+files (1):
+  include/curl/curl.h
+
+========
+commit 98719c9d9129015c60c9bad1fda0940623f79758
+date: 2025-06-05
+message:
+  fuzzer: get the deadlock unstuck
+  
+  Change the workflow name to change the concurrency lock name so
+  that the invoked Fuzzer workflow does no longer lock the same name.
+  
+  Closes #17541
+files (1):
+  .github/workflows/fuzz.yml
+
+========
+commit 5d9f425302d963efae02ba1172eef3cd98c6c2a6
+date: 2025-06-05
+message:
+  pytest: disable test_07_37 and test_07_36 with openssl's quic
+  
+  These tests fail often in CI and I have no motivation to find out why.
+  Disable the tests for openssl's own QUIC.
+  
+  Closes #17539
+files (1):
+  tests/http/test_07_upload.py
+
+========
+commit d9bebede592384b347bd6dd4dd0508997537786e
+date: 2025-06-05
+message:
+  pytest: adapt for runs with openssl-1.1.1
+  
+  Fix use of nghttpx fixture to be present even when h3 is not
+  available in curl. Fix TLS protocol versions expectations for
+  older openssl versions.
+  
+  Closes #17538
+files (5):
+  tests/http/conftest.py
+  tests/http/test_02_download.py
+  tests/http/test_17_ssl_use.py
+  tests/http/testenv/env.py
+  tests/http/testenv/nghttpx.py
+
+========
+commit ba407ee43d609cb7ea88c0fc51728168da4e7da6
+date: 2025-06-05
+message:
+  RELEASE-NOTES: synced
+  
+  Bump to 8.14.2 - a tentative version we probably will not release.
+files (2):
+  RELEASE-NOTES
+  include/curl/curlver.h
+
+========
+commit 17a669426f36b467dfd945b4b35f6211598b7977
+date: 2025-06-06
+message:
+  CI: fix zizmor 1.9.0 warnings, shellcheck verify CI shell code, fix fallouts
+  
+  zizmor 1.9.0 effectively bans using GHA macros within shell script
+  snippets. Rework them to pass GHA macro values via envs and use those
+  envs in shell snippets. `${{ env.* }}` macros could be converted
+  to native env references after making their names shell-compatible.
+  
+  Envs and shell commands can no longer be used in GHA macro values. Most
+  cases could be fixed by using literals. Passing quoted values with
+  spaces combined with other args also doesn't work anymore. This was
+  replaced by passing them separately.
+  
+  Despite the initial complications, avoiding GHA macros in scripts does
+  seems to make the CI code reasonable cleaner. It also makes it possible
+  to analyze the scripts with shellcheck, finding subtle issues that went
+  unnoticed till now.
+  
+  Also:
+  - un-ignore and fix three existing zizmor `template-injection` issues.
+  - add script to extract and shellcheck all shell code stored within GHA
+    and Circle CI YAML files.
+  - add CI job to run this script.
+  - fix shellcheck issues discovered.
+  - fix minor differences between cmake and autotools FreeBSD jobs.
+  - merge cmake/autotools FreeBSD jobs to avoid developing unwanted
+    differences again.
+  - fix/sync quote use across shell code.
+  - replace `$HOME` with `~` or literal where it made sense.
+  - replace most `brew --prefix` with literals.
+  - move all curl install tests to the `curl-install*` prefix.
+  - add missing curl install tests to cygwin/msys/mingw/*bsd.
+  - pipe to `tar` instead of storing downloads on disk.
+  - drop unnecessary `PKG_CONFIG_PATH` when building nghttp3.
+  
+  Ref: https://github.com/curl/curl/actions/runs/15461461371/job/43523546041
+  Ref: https://github.com/zizmorcore/zizmor/releases/tag/v1.9.0
+  
+  Follow-up to e522f47986bb72f194636e155191d7dccdc2d4fc #17278
+  
+  Closes #17537
+files (15):
+  .circleci/config.yml
+  .github/scripts/shellcheck-ci.sh
+  .github/scripts/shellcheck.sh
+  .github/workflows/checkdocs.yml
+  .github/workflows/checksrc.yml
+  .github/workflows/configure-vs-cmake.yml
+  .github/workflows/curl-for-win.yml
+  .github/workflows/distcheck.yml
+  .github/workflows/hacktoberfest-accepted.yml
+  .github/workflows/http3-linux.yml
+  .github/workflows/linux-old.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+  .github/workflows/windows.yml
+
+========
+commit d16a020a870a7b4ba64842eaff25d9033034af7b
+date: 2025-06-06
+message:
+  GHA/hacktoberfest-accepted: tidy up item order
+  
+  `if`, then `env`, then `run`.
+  
+  Also tidy up quotes in env entries.
+  
+  Closes #17551
+files (1):
+  .github/workflows/hacktoberfest-accepted.yml
+
+========
+commit f33ec60fbf7a7251aa4475812b2f57b47470bbf2
+date: 2025-06-06
+message:
+  tests/servers.pm: add more ways to figure out current user
+  
+  Some CI tests fail due to "Can't start ssh server due to lack of USER name" -
+  add more ways to try to figure it out if no environment variable works: the
+  whoami and id commands.
+  
+  Closes #17544
+files (1):
+  tests/servers.pm
+
+========
+commit 900612df7928187fb80a002bca3f03a19552deda
+date: 2025-06-06
+message:
+  GHA: tidy up single-line `run` blocks
+  
+  Also double quote a shell variable.
+  
+  Closes #17552
+files (3):
+  .github/workflows/configure-vs-cmake.yml
+  .github/workflows/hacktoberfest-accepted.yml
+  .github/workflows/http3-linux.yml
+
+========
+commit 5f805eec1149c218145097ec2a24ac7fb7d46f25
+date: 2025-06-06
+message:
+  tool_getparam: fix --ftp-pasv
+  
+  This boolean option was moved to the wrong handling function. Make it
+  an ARG_NONE and move it to the correct handler and add a test to
+  verify that the option works.
+  
+  Follow-up to 698491f44
+  
+  Reported-by: fjaell on github
+  Fixes #17545
+  Closes #17547
+files (4):
+  docs/cmdline-opts/ftp-pasv.md
+  src/tool_getparam.c
+  tests/data/Makefile.am
+  tests/data/test1547
+
+========
+commit 128c5ddc6b5b08926af5cb5c0263e2fc77d7e844
+date: 2025-06-08
+message:
+  GHA: enclose `if` expressions in `${{ }}` where missing
+  
+  Enclosing expressions in `${{ }}` is optional, but sometimes required.
+  It seems more straighforward to use it always rather than decide on
+  a case-by-case basis. Before this patch 71 `if`s were enclosed and 49
+  were not. Enclosing these makes it easy to grep and recognize these
+  whereever used.
+  
+  https://docs.github.com/actions/writing-workflows/choosing-when-your-workflow-runs/using-conditions-to-control-job-execution
+  
+  Closes #17550
+files (5):
+  .github/workflows/hacktoberfest-accepted.yml
+  .github/workflows/http3-linux.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+
+========
+commit b42776b4f4a6e9c9f5e3ff49d7bf610ad99c45c9
+date: 2025-06-09
+message:
+  tool_operate: fix return code when --retry is used but not triggered
+  
+  Verify with test 752
+  
+  Reported-by: fjaell on github
+  Fixes #17554
+  Closes #17559
+files (3):
+  src/tool_operate.c
+  tests/data/Makefile.am
+  tests/data/test752
+
+========
+commit c314759c4c40114a510f2d67de2d51edc6eec16c
+date: 2025-06-09
+message:
+  pingpong: on disconnect, check for unflushed pingpong state
+  
+  When a pingpong based protocol tries to perform a connection disconnect,
+  it sends a sort of "logout" command to the server, unless the connection
+  is deemed dead.
+  
+  But the disconnect might happen before pingpong data has been completely
+  sent, in which case sending the "logout" will not work. Check the
+  pingpong state and do not "logout" when data is pending.
+  
+  This was detected as a condition in fuzzing that triggered a debug
+  assert in the pingpong sending.
+  
+  Closes #17555
+files (4):
+  lib/ftp.c
+  lib/imap.c
+  lib/pop3.c
+  lib/smtp.c
+
+========
+commit 0ede81dcc61844cecce8904fb4de24319afeb024
+date: 2025-06-09
+message:
+  curl_path: make SFTP handle a path like /~ properly.
+  
+  ... without a trailing slash.
+  
+  Fixes #17534
+  Closes #17542
+files (1):
+  lib/vssh/curl_path.c
+
+========
+commit c347b43e5cb3638bfc1b5b2ad87d32f0b53d2cb8
+date: 2025-06-09
+message:
+  GHA/hacktoberfest-accepted: prefer `GH_TOKEN`
+  
+  For the `gh` tool, over `GITHUB_TOKEN`. It accepts both, of which
+  the former seems to be preferred according to the source code and
+  documentation.
+  
+  GHA/appveyor-status already uses `GH_TOKEN`.
+  
+  Closes #17556
+files (1):
+  .github/workflows/hacktoberfest-accepted.yml
+
+========
+commit 1886260a95f442d947b4d1fc01be95ee55e5f5a1
+date: 2025-06-09
+message:
+  lib: make curlx_inet_ntop()
+  
+  move function to curlx/, change all callers
+  
+  Closes #17560
+files (14):
+  lib/Makefile.inc
+  lib/asyn-thrdd.c
+  lib/cf-socket.c
+  lib/connect.c
+  lib/curlx/curlx.h
+  lib/curlx/inet_ntop.c
+  lib/curlx/inet_ntop.h
+  lib/ftp.c
+  lib/hostip.c
+  lib/if2ip.c
+  lib/url.c
+  lib/urlapi.c
+  lib/vssh/libssh.c
+  lib/vssh/libssh2.c
+
+========
+commit b530c11bfd6047c92d5d3684eab6a46fec29eb2d
+date: 2025-06-09
+message:
+  curl.h: remove the "RESERVED" error codes
+  
+  Return codes for tests should be kept private.
+  
+  Follow-up to 9465327084c920deee7ba5abbcd
+  
+  Closes #17563
+files (7):
+  include/curl/curl.h
+  lib/strerror.c
+  tests/data/test1511
+  tests/data/test1533
+  tests/data/test504
+  tests/data/test538
+  tests/libtest/test.h
+
+========
+commit 1d9c1e4b0fa69d7b879746b343a7cdadec715fd3
+date: 2025-06-10
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit bc7d88cc8af57db233b5a48c57bcd3b383591779
+date: 2025-06-10
+message:
+  tests: torture: don't duplicate valgrind command
+  
+  When running torture tests with valgrind enabled, the torture function
+  got a command line that already had the valgrind invocation in it. It
+  added another, at the end resulting in an empty valgrind log file.
+  
+  Remove the duplicate logic adding valgrind, which already had a bit of
+  different logic that wasn't updated when the other one was.
+  
+  Closes #17501
+files (1):
+  tests/runner.pm
+
+========
+commit 05ffeeda0c8f6718f979ea5c7fe06ab20b42a5f4
+date: 2025-06-10
+message:
+  tests: fail torture if !valgrind&threaded resolver
+  
+  We don't check the memory debug output with the threaded resolver, so
+  the only way to do it with with valgrind.
+  
+  Also move the disabling of memory tracking to where we log that we're
+  doing it.
+  
+  Closes #17501
+files (1):
+  tests/runtests.pl
+
+========
+commit ab650379a8c25ca952f651476d25b4cdd77bb3fc
+date: 2025-06-10
+message:
+  vauth: move auth structs to conn meta data
+  
+  Remove structs for negotiate, krb5, ntlm and gsasl from connectdata and
+  store them as connection meta data with auto cleanup.
+  
+  De-complexify sasl mech selection by moving code into static functions.
+  
+  Closes #17557
+files (16):
+  lib/cshutdn.c
+  lib/curl_ntlm_core.h
+  lib/curl_sasl.c
+  lib/curl_sasl.h
+  lib/http.c
+  lib/http_negotiate.c
+  lib/http_negotiate.h
+  lib/http_ntlm.c
+  lib/http_ntlm.h
+  lib/imap.c
+  lib/openldap.c
+  lib/pop3.c
+  lib/smtp.c
+  lib/urldata.h
+  lib/vauth/vauth.c
+  lib/vauth/vauth.h
+
+========
+commit dd4088d91675c881d52aa4b83752eaee267b3bcf
+date: 2025-06-10
+message:
+  GHA/checksrc: `yq` is pre-installed, drop manual install
+  
+  Follow-up to 17a669426f36b467dfd945b4b35f6211598b7977 #17537
+  
+  Cherry-picked from #17561
+files (1):
+  .github/workflows/checksrc.yml
+
+========
+commit a7e364df81bf25fd3ec2efbfda92ae6ec1345469
+date: 2025-06-10
+message:
+  cmake: document OpenSSL and ngtcp2 crypto lib custom variables
+  
+  Cherry-picked from #17561
+  
+  Closes #17574
+files (2):
+  CMake/FindNGTCP2.cmake
+  docs/INSTALL-CMAKE.md
+
+========
+commit c129d0b1a8769b352a3cf906fa0d3919b4a8ea3d
+date: 2025-06-10
+message:
+  GHA/windows: make MSVC jobs use MSYS2 libraries: psl, OpenSSL, H2, libssh2
+  
+  Extend MSVC jobs with the option to use MSYS2 binary package as DLL
+  dependencies. Allow to use them alone (without vcpkg) or combined with
+  vcpkg packages. This saves the trouble of building these packages from
+  source and cache them manually.
+  
+  This solution requires two tricks:
+  - workaround for zlib which installs a target-specific `zconf.h` that's
+    not portable between platforms and C compilers.
+  - manual dependency configuration in CMake to ensure linking against
+    the MSYS2 DLLs (and not it static libs). Static libs aren't portable
+    to MSVC due to missing symbols `__chkstk_ms`, `_stack_chk_fail`,
+    `_memcpy_chk`, `_stack_chk_guard`, and potentially other issues. CMake
+    in MSVC mode, `linker.exe` and `pkg-config` pick the static libs by
+    default. To pick `.dll.a` in favour of `.a`, these tools would have
+    to be taught about this convention. An alternative is deleting static
+    libs and see if `.dll.a` are picked-up automatically.
+  
+  Using MSYS2 packages adds an install step taking 15-45 seconds per job.
+  
+  It allowed to:
+  - re-enable libpsl for all MSVC jobs.
+  - convert the Intel 64-bit job to use MSYS2 without vcpkg, enabling
+    brotli, zstd, OpenSSL 3.5.0, libssh2 (with OpenSSL cryprography) and
+    nghttp2.
+  
+  Using the same technique it's possible to re-enable more features
+  in MSVC builds, e.g. GnuTLS (also with H3), LibreSSL, mbedTLS, nghttp3,
+  ngtcp2, libssh, c-ares, gsasl, and replace vcpkg zlib, for faster runs.
+  What's missing compared to vcpkg is BoringSSL and wolfSSL
+  (the MSYS2-supplied build doesn't fit curl's requirements IIRC). These
+  could be built and cached manually.
+  
+  Also:
+  - add workaround for zlib (classic) which uses a generated `zconf.h`,
+    rendering the MSYS2 zlib header incompatible with MSVC.
+  - set the correct `msystem` for arm64.
+  - allow using MSVC without vcpkg.
+  
+  Follow-up to cd0ec4784c1c0f873939f33ec1a73c8739f276b9 #17089
+  
+  Closes #17561
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit 0d71b18153c8edb996738f8a362373fc72d0013b
+date: 2025-06-11
+message:
+  windows: reduce/stop loading DLLs at runtime
+  
+  - replace dynamic `InitSecurityInterface()` call with early binding and
+    link `secur32` system DLL.
+    The library and function are available in all supported curl Windows
+    targets, meaning WinXP or newer.  Add small hack for mingw32ce to
+    make it build.
+  
+  - detect and use `if_nametoindex()` on Windows when available. Link
+    `iphlpapi` system DLL. Requires targeting Vista or newer.
+    Replacing the dynamic call and the pre-load optimization for lib3026.
+  
+  Suggested-by: Jay Satiro
+  
+  Closes #17413
+files (16):
+  CMake/win32-cache.cmake
+  CMakeLists.txt
+  configure.ac
+  lib/curl_sspi.c
+  lib/curl_sspi.h
+  lib/http_ntlm.c
+  lib/system_win32.c
+  lib/system_win32.h
+  lib/url.c
+  projects/Windows/VC10/lib/libcurl.tmpl
+  projects/Windows/VC10/src/curl.tmpl
+  projects/Windows/VC11/lib/libcurl.tmpl
+  projects/Windows/VC11/src/curl.tmpl
+  projects/Windows/VC12/lib/libcurl.tmpl
+  projects/Windows/VC12/src/curl.tmpl
+  winbuild/MakefileBuild.vc
+
+========
+commit 9ed34cc45b4d5e7c80edd16ba137f7f420a07ce4
+date: 2025-06-11
+message:
+  schannel: drop Windows 2000 compatibility logic
+  
+  curl requires Windows XP as a minimum.
+  
+  Co-authored-by: Jay Satiro
+  
+  Closes #17447
+files (1):
+  lib/vtls/schannel.c
+
+========
+commit 6897aeb10561b55c6659866fc0518dd67422f267
+date: 2025-06-11
+message:
+  tests: drop mk-bundle exceptions
+  
+  Using a mixture of techniques to avoid symbols collisions:
+  - reduce scope.
+  - add `t*_` / `T*_` prefix.
+  - move shared functions to `testutil.c`.
+    (`suburl()`, `rlim2str()`)
+  - clone re-used lib*.c sources.
+    (lib587, lib645)
+  - include shared symbols just once in re-used `lib*.c` sources.
+    (using `LIB*_C` guards.)
+  - drop re-used `lib*.c` sources where they were identical or
+    unused.
+  - make macros global.
+  - #undef macros before use.
+  
+  What remain is the entry functions `test`, and `unit_setup`,
+  `unit_stop` in unit tests.
+  
+  Also:
+  - fix formatting and other minor things along the way.
+  - add `const` where possible.
+  - sync some symbol names between tests.
+  - drop `mk-bundle-hints.sh` that's no longer necessary.
+  
+  Closes #17468
+files (142):
+  tests/Makefile.am
+  tests/data/test1596
+  tests/libtest/Makefile.inc
+  tests/libtest/lib1485.c
+  tests/libtest/lib1500.c
+  tests/libtest/lib1501.c
+  tests/libtest/lib1502.c
+  tests/libtest/lib1506.c
+  tests/libtest/lib1507.c
+  tests/libtest/lib1510.c
+  tests/libtest/lib1512.c
+  tests/libtest/lib1514.c
+  tests/libtest/lib1515.c
+  tests/libtest/lib1517.c
+  tests/libtest/lib1518.c
+  tests/libtest/lib1520.c
+  tests/libtest/lib1522.c
+  tests/libtest/lib1523.c
+  tests/libtest/lib1525.c
+  tests/libtest/lib1526.c
+  tests/libtest/lib1527.c
+  tests/libtest/lib1531.c
+  tests/libtest/lib1533.c
+  tests/libtest/lib1540.c
+  tests/libtest/lib1541.c
+  tests/libtest/lib1552.c
+  tests/libtest/lib1553.c
+  tests/libtest/lib1554.c
+  tests/libtest/lib1555.c
+  tests/libtest/lib1560.c
+  tests/libtest/lib1564.c
+  tests/libtest/lib1565.c
+  tests/libtest/lib1576.c
+  tests/libtest/lib1591.c
+  tests/libtest/lib1592.c
+  tests/libtest/lib1598.c
+  tests/libtest/lib1662.c
+  tests/libtest/lib1901.c
+  tests/libtest/lib1911.c
+  tests/libtest/lib1915.c
+  tests/libtest/lib1940.c
+  tests/libtest/lib1945.c
+  tests/libtest/lib1947.c
+  tests/libtest/lib1971.c
+  tests/libtest/lib1975.c
+  tests/libtest/lib2301.c
+  tests/libtest/lib2302.c
+  tests/libtest/lib2304.c
+  tests/libtest/lib2402.c
+  tests/libtest/lib2404.c
+  [... 92 more files]
+
+========
+commit 05db18e0541851a6fa71fb61e9c37bba4f56bce8
+date: 2025-06-11
+message:
+  GHA/non-native: skip OpenBSD WebSocket tests to mitigate job timeouts
+  
+  Trying to avoid the occasional ~6-minute long delays seen in the OpenBSD
+  since last week. The long delay causes the CI job to timeout and fail:
+  https://github.com/curl/curl/actions/workflows/non-native.yml?page=2&query=branch%3Amaster
+  
+  The exact reason is or test number is unknown. I base this attempt on
+  looking at the first occurrences and possible patches that may be
+  related.
+  
+  The issue was first seen in CI within PR #17136:
+  ```
+  [...]
+  Wed, 07 May 2025 07:10:30 GMT test 3014...[Check if %{num_headers} returns correct number of headers]
+  Wed, 07 May 2025 07:10:30 GMT s-p----e--- OK (1743 out of 1778, remaining: 00:02, took 0.195s, duration: 01:43)
+  Wed, 07 May 2025 07:10:30 GMT test 3016...[GET a directory using file://]
+  [long delay here]
+  Wed, 07 May 2025 07:16:17 GMT -------
+  Wed, 07 May 2025 07:16:17 GMT Error: The operation was canceled.
+  ```
+  Ref: https://github.com/curl/curl/actions/runs/14877264415/job/41776966626#step:3:5566
+  Ref: https://github.com/curl/curl/actions/runs/14900320627/job/41850699301#step:3:5561 (next in PR)
+  
+  Then in master, shortly after merging it via d3594be6531df3d5eafcdd09f84ad9dee1777028:
+  ```
+  [...]
+  Mon, 02 Jun 2025 09:23:55 GMT test 3201...[HTTP GET when PROXY Protocol enabled and spoofed client IP]
+  Mon, 02 Jun 2025 09:23:55 GMT --p----e--- OK (1777 out of 1788, remaining: 00:00, took 0.222s, duration: 01:42)
+  Mon, 02 Jun 2025 09:23:55 GMT RUN: failed to start the HTTP/2 server
+  Mon, 02 Jun 2025 09:23:55 GMT test 3202...[HTTP-IPv6 GET with PROXY protocol with spoofed client IP]
+  [long delay here]
+  Mon, 02 Jun 2025 09:29:48 GMT --p----e--- OK (1778 out of 1788, remaining: 00:00, took 0.1
+  Mon, 02 Jun 2025 09:29:48 GMT Error: The operation was canceled.
+  ```
+  Ref: https://github.com/curl/curl/actions/runs/15388587165/job/43292652793#step:3:5097
+  Ref: https://github.com/curl/curl/actions/runs/15390589464/job/43298911578#step:3:5097 (next in master)
+  
+  Closes #17562
+files (1):
+  .github/workflows/non-native.yml
+
+========
+commit 0f500e6a9cea471ff8b5d8151fda6e78e08d5e14
+date: 2025-06-11
+message:
+  Dockerfile: update debian:bookworm-slim Docker digest to e5865e6
+  
+  Closes #17579
+files (1):
+  Dockerfile
+
+========
+commit 3c9d16f4b80ee8282a19a2b10f97090eaa90ca6f
+date: 2025-06-11
+message:
+  cmake: drop never propagated C macros
+  
+  Delete macros from `curl_config.h.cmake` that were never set by
+  the CMake script: `_LARGE_FILES`, `_THREAD_SAFE`, `const`, `size_t`.
+  
+  Also:
+  - lib/config-riscos.h: drop `#undef _LARGE_FILES`. This is an
+    IBM-specific macro, no need to unset it on other platforms.
+  
+  Cherry-picked from #17576
+  
+  Closes #17580
+files (2):
+  lib/config-riscos.h
+  lib/curl_config.h.cmake
+
+========
+commit 56d5982312f8360b020738cbfeefe7990991550e
+date: 2025-06-11
+message:
+  build: assume `sys/socket.h`, `sys/time.h` on non-Windows (as in `curl/curl.h`)
+  
+  Public `curl/curl.h` includes these headers for non-Windows platforms
+  without further conditions. This makes it safe to assume these headers
+  do exist, allowing to save two feature checks for non-Windows targets.
+  
+  `sys/time.h` is also assumed on Windows with mingw-w64, for declaring
+  `gettimeofday()`.
+  
+  Closes #17522
+files (4):
+  CMake/unix-cache.cmake
+  CMake/win32-cache.cmake
+  CMakeLists.txt
+  configure.ac
+
+========
+commit b761eb5addb9e29b2ee0e5841633c09d1fd77704
+date: 2025-06-11
+message:
+  cmake: replace `cmakelint` with `cmake-lint` from `cmakelang`, fix issues
+  
+  This linter detects formatting and naming issues with minimal amount of
+  noise. It seems to be an improvement over the existing linter which was
+  only detecting line width overruns.
+  
+  Also: fix to exclude `CurlTests.c` from linter.
+  
+  Ref: https://cmake-format.readthedocs.io/en/latest/cmake-lint.html
+  Ref: https://github.com/cheshirekow/cmake_format
+  
+  Closes #17576
+files (12):
+  .github/workflows/checksrc.yml
+  CMake/FindGSS.cmake
+  CMake/FindLibgsasl.cmake
+  CMake/Macros.cmake
+  CMake/OtherTests.cmake
+  CMake/PickyWarnings.cmake
+  CMakeLists.txt
+  docs/libcurl/CMakeLists.txt
+  docs/libcurl/opts/CMakeLists.txt
+  scripts/cmakelint.sh
+  tests/CMakeLists.txt
+  tests/cmake/CMakeLists.txt
+
+========
+commit 08a3e8e19a59d1530bfb208e187ac7c34c978dfd
+date: 2025-06-11
+message:
+  TLS: remove support for Secure Transport and BearSSL
+  
+  These libraries do not support TLS 1.3 and have been marked for removal
+  for over a year. We want to help users select a TLS dependency that is
+  future-proof and reliable, and not supporting TLS 1.3 in 2025 does not
+  infer confidence. Users who build libcurl are likely to be served better
+  and get something more future-proof with a TLS library that supports
+  1.3.
+  
+  Closes #16677
+files (89):
+  .github/labeler.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  CMake/FindBearSSL.cmake
+  CMakeLists.txt
+  Makefile.am
+  configure.ac
+  docs/CIPHERS.md
+  docs/CURLDOWN.md
+  docs/DEPRECATE.md
+  docs/FAQ
+  docs/INSTALL-CMAKE.md
+  docs/INSTALL.md
+  docs/KNOWN_BUGS
+  docs/SSLCERTS.md
+  docs/cmdline-opts/_ENVIRONMENT.md
+  docs/cmdline-opts/cacert.md
+  docs/cmdline-opts/cert-type.md
+  docs/cmdline-opts/cert.md
+  docs/cmdline-opts/false-start.md
+  docs/cmdline-opts/key.md
+  docs/cmdline-opts/pinnedpubkey.md
+  docs/cmdline-opts/proxy-cert-type.md
+  docs/cmdline-opts/proxy-cert.md
+  docs/cmdline-opts/proxy.md
+  docs/cmdline-opts/write-out.md
+  docs/libcurl/curl_easy_ssls_export.md
+  docs/libcurl/curl_easy_ssls_import.md
+  docs/libcurl/curl_global_sslset.md
+  docs/libcurl/libcurl-env.md
+  docs/libcurl/opts/CURLINFO_CERTINFO.md
+  docs/libcurl/opts/CURLINFO_TLS_SSL_PTR.md
+  docs/libcurl/opts/CURLOPT_ALTSVC_CTRL.md
+  docs/libcurl/opts/CURLOPT_CAINFO.md
+  docs/libcurl/opts/CURLOPT_CAINFO_BLOB.md
+  docs/libcurl/opts/CURLOPT_CERTINFO.md
+  docs/libcurl/opts/CURLOPT_PINNEDPUBLICKEY.md
+  docs/libcurl/opts/CURLOPT_PROXY.md
+  docs/libcurl/opts/CURLOPT_PROXYTYPE.md
+  docs/libcurl/opts/CURLOPT_PROXY_CAINFO.md
+  docs/libcurl/opts/CURLOPT_PROXY_CAINFO_BLOB.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSLCERT.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSLCERTTYPE.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSLCERT_BLOB.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSLKEY.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSLKEYTYPE.md
+  docs/libcurl/opts/CURLOPT_PROXY_SSL_CIPHER_LIST.md
+  docs/libcurl/opts/CURLOPT_SSLCERT.md
+  docs/libcurl/opts/CURLOPT_SSLCERTTYPE.md
+  docs/libcurl/opts/CURLOPT_SSLCERT_BLOB.md
+  [... 39 more files]
+
+========
+commit 3c26e6a896247ccf872d3f15a35e431cfe394fe7
+date: 2025-06-11
+message:
+  libssh: de-complex myssh_statemach_act()
+  
+  Make static functions for the largest state handling code
+  with a common signature and naming scheme.
+  
+  Closes #17573
+files (1):
+  lib/vssh/libssh.c
+
+========
+commit f9d8ed63ede3aaab0f26f37d768528a8030b7ad8
+date: 2025-06-11
+message:
+  urlapi: simplify and split into sub functions
+  
+  Closes #17565
+files (1):
+  lib/urlapi.c
+
+========
+commit e39b8c4819f1cddf21c5cc493c80989ec1d28ce2
+date: 2025-06-11
+message:
+  url: fix connection lifetime checks
+  
+  The checks for a connection being "too long idle" or "too old" where
+  rounding down the elapsed time to seconds before comparing to the
+  configured max values. This caused connections to be reused for up to
+  999ms longer than intended.
+  
+  Change the compares to scale the configured seconds up to ms, so
+  connection will properly be "too old" 1 ms after the coonfigured values.
+  
+  Fixes sporadic failures of test1542 on platforms where "sleep(2)"
+  returnes before 2 full seconds on the internal clock where passed.
+  
+  Reported-by: Christian Weisgerber
+  URL: https://curl.se/mail/lib-2025-06/0004.html
+  Closes #17571
+files (7):
+  lib/cf-https-connect.c
+  lib/connect.c
+  lib/ftp.c
+  lib/pingpong.c
+  lib/setopt.c
+  lib/url.c
+  lib/urldata.h
+
+========
+commit b244371bf4967d53645e3dcd9dd2c54194b95a3e
+date: 2025-06-11
+message:
+  VERSIONS.md: update
+  
+  Closes #17583
+files (1):
+  docs/VERSIONS.md
+
+========
+commit 599bf4a2715538f5f89ad2bcc9a5ea5e69992f1d
+date: 2025-06-11
+message:
+  RELEASE-PROCEDURE.md: update docs/VERSIONS
+  
+  Add it as an item to fix in each release
+  
+  Closes #17584
+files (1):
+  docs/RELEASE-PROCEDURE.md
+
+========
+commit d4db75612807c283612fce3bf83f4dce9d32e9bc
+date: 2025-06-11
+message:
+  RELEASE-NOTES: synced
+  
+  Bump to 8.15.0
+files (2):
+  RELEASE-NOTES
+  include/curl/curlver.h
+
+========
+commit 950bd724014bc757ecc184dbd843667fdb3714a9
+date: 2025-06-11
+message:
+  pytest test_07_70, weaken early data check
+  
+  Since the amount of early data sent in the upload test_07_70 varies
+  much with how fast the server respondes and completes the handshake,
+  assert that we did sent at least *some* early data instead of relying
+  on a specific amount.
+  
+  Closes #17575
+files (1):
+  tests/http/test_07_upload.py
+
+========
+commit 55865207457ba860956aea7a31a3774a55397817
+date: 2025-06-11
+message:
+  http_ntlm: protect against null deref
+  
+  Closes #17585
+files (1):
+  lib/http_ntlm.c
+
+========
+commit 14b42c89dbd9768995b5bde17f2489bb079d53a1
+date: 2025-06-11
+message:
+  openssl: error on SSL_ERROR_SYSCALL
+  
+  Convert the debug-only handling of SSL_ERROR_SYSCALL so that it is
+  enabled in all builds with openssl. This should not make a difference in
+  supported OpenSSL versions, but if whatever version or fork we link
+  against *does* return SSL_ERROR_SYSCALL, handle this as a fatal error.
+  
+  Fixes #17471
+  Reported-by: Michael Kaufmann
+  Closes #17531
+files (3):
+  lib/vtls/openssl.c
+  lib/vtls/wolfssl.c
+  tests/http/test_05_errors.py
+
+========
+commit 3934431421eaf881dc093bb915fa0d9e4c47f7d3
+date: 2025-06-11
+message:
+  tidy-up: drop BearSSL and Secure Transport reference remains
+  
+  Follow-up to 08a3e8e19a59d1530bfb208e187ac7c34c978dfd #16677
+  
+  Closes #17582
+files (6):
+  .github/workflows/macos.yml
+  docs/cmdline-opts/ca-native.md
+  docs/cmdline-opts/proxy.md
+  tests/data/test2089
+  tests/http/test_17_ssl_use.py
+  tests/unit/unit1657.c
+
+========
+commit 20c90ba2987b8924fbb99fca405e23acb901d0ad
+date: 2025-06-11
+message:
+  lib: unify recv/send function signatures
+  
+  cfilter/conn: change send/recv function signatures. Unify the
+  calling/return conventions in our send/receive handling.
+  
+  Curl_conn_recv(), adjust pnread type
+  
+  Parameter `pnread` was a `ssize_t *`, but `size_t *` is better since the
+  function returns any error in its `CURLcode` return value.
+  
+  Closes #17546
+files (37):
+  lib/cf-h1-proxy.c
+  lib/cf-h2-proxy.c
+  lib/cf-haproxy.c
+  lib/cf-socket.c
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/curl_rtmp.c
+  lib/easy.c
+  lib/http2.c
+  lib/krb5.c
+  lib/mqtt.c
+  lib/multi.c
+  lib/openldap.c
+  lib/pingpong.c
+  lib/smb.c
+  lib/socks.c
+  lib/socks.h
+  lib/socks_gssapi.c
+  lib/socks_sspi.c
+  lib/telnet.c
+  lib/transfer.c
+  lib/transfer.h
+  lib/urldata.h
+  lib/vquic/curl_msh3.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vssh/libssh.c
+  lib/vssh/libssh2.c
+  lib/vssh/wolfssh.c
+  lib/vtls/gtls.c
+  lib/vtls/mbedtls.c
+  lib/vtls/openssl.c
+  lib/vtls/rustls.c
+  lib/vtls/schannel.c
+  lib/vtls/vtls.c
+  lib/vtls/wolfssl.c
+
+========
+commit aea336aa231540c9d638939774474fc24b465ed5
+date: 2025-06-11
+message:
+  openssl: enable readahead
+  
+  Speeds up TLS operations up to ~%13.
+  
+  Closes #17548
+  
+  Signed-off-by: Edwin Török <edwin.torok@cloud.com>
+files (1):
+  lib/vtls/openssl.c
+
+========
+commit 02dd471bbf8e04fc595ad0f28c965c278ffcefd0
+date: 2025-06-11
+message:
+  libtests: make test 1503,1504,1505 use the 1502 binary
+  
+  Adjust the differences at runtime instead of build-time, to avoid
+  extra buillds.
+  
+  Set the `CURL_TESTNUM` env variable to pass test numbers to tests.
+  
+  Make libtest/first.c use that env variable to set the `testnum` global
+  variable to allow tests to differ based on which test that runs it.
+  
+  Closes #17591
+files (8):
+  tests/data/test1503
+  tests/data/test1504
+  tests/data/test1505
+  tests/libtest/Makefile.inc
+  tests/libtest/first.c
+  tests/libtest/lib1502.c
+  tests/libtest/test.h
+  tests/runner.pm
+
+========
+commit c9460d623776f6e439e8e5851cfa17b3b0a6cdc0
+date: 2025-06-11
+message:
+  libtests: stop building the sames source multiple times
+  
+  After this patch there is no more double/multiple compile of the same
+  libtest source under a different libtest ID. Each libtest is compiled
+  once, and changing behavior at runtime based on test ID.
+  
+  - drop recently added physical clones for two prevously multi-compiled
+    tests:
+    - merge lib587 into lib554 again, branch at runtime.
+    - merge lib645 into lib643 again, branch at runtime.
+  
+  - replace existing dynamic branching to use `testnum` instead of
+    a manually rolled `testno` based on an extra command-line argument.
+    lib1571, lib1576.
+  
+  - mk-bundle.pl: stop defining `LIB*` macros. No longer used.
+  
+  - libtests: drop all `LIB*_C` guards.
+  
+  - Make these tests branch at runtime, stop building copies:
+    - lib585, based on lib500
+    - lib565, based on lib510
+    - lib529, based on lib525
+    - lib527, lib532, based on lib526
+    - lib545, based on lib544
+    - lib548, based on lib547
+    - lib696, based on lib556
+    - lib584, based on lib589
+    - lib1539, based on lib1514
+    - lib1543, based on lib1518
+    - lib1917, based on lib1916
+    - lib1946, based on lib1940
+    - lib671, 672, 673, based on lib670
+  
+  Follow-up to 02dd471bbf8e04fc595ad0f28c965c278ffcefd0 #17591
+  Follow-up to 6897aeb10561b55c6659866fc0518dd67422f267 #17468
+  
+  Closes #17598
+files (51):
+  tests/data/test1539
+  tests/data/test1543
+  tests/data/test1571
+  tests/data/test1572
+  tests/data/test1573
+  tests/data/test1574
+  tests/data/test1575
+  tests/data/test1576
+  tests/data/test1578
+  tests/data/test1581
+  tests/data/test1917
+  tests/data/test1946
+  tests/data/test527
+  tests/data/test529
+  tests/data/test532
+  tests/data/test545
+  tests/data/test548
+  tests/data/test565
+  tests/data/test584
+  tests/data/test585
+  tests/data/test586
+  tests/data/test587
+  tests/data/test595
+  tests/data/test596
+  tests/data/test645
+  tests/data/test671
+  tests/data/test672
+  tests/data/test673
+  tests/data/test696
+  tests/libtest/Makefile.inc
+  tests/libtest/lib1514.c
+  tests/libtest/lib1518.c
+  tests/libtest/lib1571.c
+  tests/libtest/lib1576.c
+  tests/libtest/lib1916.c
+  tests/libtest/lib1940.c
+  tests/libtest/lib500.c
+  tests/libtest/lib510.c
+  tests/libtest/lib525.c
+  tests/libtest/lib526.c
+  tests/libtest/lib544.c
+  tests/libtest/lib547.c
+  tests/libtest/lib554.c
+  tests/libtest/lib555.c
+  tests/libtest/lib556.c
+  tests/libtest/lib587.c
+  tests/libtest/lib589.c
+  tests/libtest/lib643.c
+  tests/libtest/lib645.c
+  tests/libtest/lib670.c
+  [... 1 more files]
+
+========
+commit b950c8c03f638d986a5650a7ea7fda61bde3baf7
+date: 2025-06-11
+message:
+  http_ntlm: remove unreachable code
+  
+  Since the code now checks for NULL and returns before this point, 'ntlm'
+  cannot be NULL at this point in the code. Pointed out by Coverity.
+  
+  Follow-up to 55865207457ba860956aea7a31a
+  
+  Closes #17587
+files (1):
+  lib/http_ntlm.c
+
+========
+commit 220c5d8f491ee5848ae913582df69e2218338614
+date: 2025-06-11
+message:
+  tests/libtest: simplify Makefile.inc
+  
+  Remove all custom LDADD lines
+  
+  Plus: a few minor tidy-ups in libtest code.
+  
+  Closes #17594
+files (4):
+  tests/libtest/Makefile.inc
+  tests/libtest/lib1518.c
+  tests/libtest/lib525.c
+  tests/libtest/lib526.c
+
+========
+commit 1e2e808defe6850295baa002d07cde9a129ec791
+date: 2025-06-12
+message:
+  tls: remove Curl_ssl false_start
+  
+  The secure transport vTLS backend was the only Curl_ssl struct instance
+  that populated the false_start field. Since its removed, we can now
+  remove that field entirely. This was a protocol feature specific to TLS
+  1.2 that has been replaced by the more widely adopted TLS 1.3 early data
+  mechanisms.
+  
+  --false-start is now deprecated
+  
+  Closes #17595
+files (15):
+  lib/doh.c
+  lib/setopt.c
+  lib/urldata.h
+  lib/vtls/gtls.c
+  lib/vtls/mbedtls.c
+  lib/vtls/openssl.c
+  lib/vtls/rustls.c
+  lib/vtls/schannel.c
+  lib/vtls/vtls.c
+  lib/vtls/vtls.h
+  lib/vtls/vtls_int.h
+  lib/vtls/wolfssl.c
+  src/config2setopts.c
+  src/tool_cfgable.h
+  src/tool_getparam.c
+
+========
+commit 49a1cfaec299a48fd87631eaa3aa1a93233b9ac3
+date: 2025-06-12
+message:
+  GHA/non-native: skip test 2707 instead of all WebSocket tests on OpenBSD
+  
+  Narrowing down the test which may be causing the flaky 6-minute long
+  delays and CI failures.
+  
+  Suggested-by: Calvin Ruocco
+  Ref: https://github.com/curl/curl/pull/17562#issuecomment-2961629713
+  
+  Follow-up to 05db18e0541851a6fa71fb61e9c37bba4f56bce8 #17562
+  Follow-up to d3594be6531df3d5eafcdd09f84ad9dee1777028 #17136
+  
+  Closes #17588
+files (1):
+  .github/workflows/non-native.yml
+
+========
+commit c257753ee9017a045baae572bde4946fb3c09722
+date: 2025-06-12
+message:
+  asyn-thrdd: free the previous name before strdup'ing the new
+  
+  Fixes #17602
+  Reported-by: hiimmat on github
+  Closes #17604
+files (1):
+  lib/asyn-thrdd.c
+
+========
+commit cbc062a7b82ce3f58617290b579a526176dd3932
+date: 2025-06-12
+message:
+  http: split http_header into sub functions
+  
+  Closes #17603
+files (1):
+  lib/http.c
+
+========
+commit 1cdac95e2e1022c298c1e4e551c7e8b5bd8fd5df
+date: 2025-06-12
+message:
+  openssl: fix handling of buffered data
+  
+  `SSL_pending()` only checks if the *current* TLS packet has more data.
+  There might be more data in SSL's buffers.
+  
+  `SSL_has_pending()` only checks if there is data in buffers, but does
+  *not* check if there is a complete TLS packet that can be decoded.
+  
+  If we only check the first, we will poll on socket events without having
+  processed all data and may stall. If we only check the second, we would
+  busy loop without SSL_read() ever giving something.
+  
+  Add the flag `connssl->input_pending` that is set on incoming data in
+  the BIO receive. Clear the flag when encountering a CURLE_AGAIN on
+  the filters receive (via SSL_read()) or see an EOF.
+  
+  Ref: #17596
+  Closes #17601
+files (3):
+  lib/pingpong.c
+  lib/vtls/openssl.c
+  lib/vtls/vtls_int.h
+
+========
+commit 2c27a67daa1b76859c18d63e4e1f528db05b5e13
+date: 2025-06-14
+message:
+  tests: always make bundles, adapt build and tests
+  
+  Make test bundles the default. Drop non-bundle build mode.
+  Also do all the optimizations and tidy-ups this allows, simpler builds,
+  less bundle exceptions, streamlined build mechanics.
+  
+  Also rework the init/deinit macro magic for unit tests. The new method
+  allows using unique init/deinit function names, and calling them with
+  arguments. This is in turn makes it possible to reduce the use of global
+  variables.
+  
+  Note this drop existing build options `-DCURL_TEST_BUNDLES=` from cmake
+  and `--enable-test-bundles` / `--disable-test-bundles` from autotools.
+  
+  Also:
+  - rename test entry functions to have unique names: `test_<testname>`
+    This removes the last exception that was handled in the generator.
+  - fix `make dist` to not miss test sources with test bundles enabled.
+  - sync and merge `tests/mk-bundle.pl` into `scripts/mk-unity.pl`.
+  - mk-unity.pl: add `--embed` option and use it when `CURL_CLANG_TIDY=ON`
+    to ensure that `clang-tidy` does not miss external test C sources.
+    (because `clang-tidy` ignores code that's #included.)
+  - tests/unit: drop no-op setup/stop functions.
+  - tests: reduce symbol scopes, global macros, other fixes and tidy-ups.
+  - tool1621: fix to run, also fix it to pass.
+  - sockfilt: fix Windows compiler warning in certain unity include order,
+    by explicitly including `warnless.h`.
+  
+  Follow-up to 6897aeb10561b55c6659866fc0518dd67422f267 #17468
+  
+  Closes #17590
+files (300):
+  .github/workflows/http3-linux.yml
+  .github/workflows/linux-old.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+  .github/workflows/windows.yml
+  CMakeLists.txt
+  appveyor.sh
+  configure.ac
+  docs/INSTALL-CMAKE.md
+  docs/cmdline-opts/CMakeLists.txt
+  docs/cmdline-opts/Makefile.am
+  docs/cmdline-opts/Makefile.inc
+  docs/examples/CMakeLists.txt
+  docs/examples/Makefile.am
+  docs/examples/Makefile.inc
+  docs/libcurl/CMakeLists.txt
+  docs/libcurl/Makefile.am
+  docs/libcurl/Makefile.inc
+  docs/libcurl/opts/CMakeLists.txt
+  docs/libcurl/opts/Makefile.am
+  docs/libcurl/opts/Makefile.inc
+  docs/tests/TEST-SUITE.md
+  lib/CMakeLists.txt
+  lib/Makefile.am
+  lib/Makefile.inc
+  lib/Makefile.soname
+  scripts/mk-unity.pl
+  src/CMakeLists.txt
+  src/Makefile.am
+  src/Makefile.inc
+  src/tool_setup.h
+  src/tool_xattr.c
+  src/tool_xattr.h
+  tests/Makefile.am
+  tests/certs/CMakeLists.txt
+  tests/certs/Makefile.am
+  tests/certs/Makefile.inc
+  tests/data/test1306
+  tests/data/test1621
+  tests/data/test2023
+  tests/data/test2024
+  tests/data/test2025
+  tests/data/test2026
+  tests/data/test2027
+  tests/data/test2028
+  tests/data/test2029
+  tests/data/test2030
+  tests/data/test2031
+  tests/data/test2032
+  [... 250 more files]
+
+========
+commit 49a0c27bbc1db80ce2353461934362480a4bf340
+date: 2025-06-14
+message:
+  cmake: make docs depend on support files
+  
+  As in autotools.
+  
+  Closes #17620
+files (1):
+  docs/cmdline-opts/CMakeLists.txt
+
+========
+commit df1ff17f88a623b12c13ffd893ca4ac47c5f04d1
+date: 2025-06-14
+message:
+  schannel: allow partial chains for manual peer verification
+  
+  - Align --cacert behaviour with OpenSSL and LibreSSL.
+  
+  This changes the default behavior of Schannel manual certificate
+  verification, which is used when the user provides their own CA
+  certificates for verification, to accept partial chains. In other words,
+  the user may provide an intermediate certificate without having to
+  provide the root CA.
+  
+  Win8/Server2012 widened the PKIX chain traversal API to allow
+  certificate traversal to terminate at an intermediate.
+  
+  This behaviour (terminate at the fist matching intermediate) is the
+  default for LibreSSL and OpenSSL (with OpenSSL allowing control via
+  CURLSSLOPT_NO_PARTIALCHAIN).
+  
+  This change uses the new API if it is available, and also allows the
+  behaviour to revert legacy if CURLSSLOPT_NO_PARTIALCHAIN is present.
+  
+  Closes https://github.com/curl/curl/pull/17418
+files (3):
+  docs/libcurl/opts/CURLOPT_PROXY_SSL_OPTIONS.md
+  docs/libcurl/opts/CURLOPT_SSL_OPTIONS.md
+  lib/vtls/schannel_verify.c
+
+========
+commit bb7ea30fb604cdd9059d85eafe972349f56c42b0
+date: 2025-06-14
+message:
+  GHA/windows: enable H3 in the MSVC OpenSSL job
+  
+  Requires windows-runner 20250602.1 for ngtcp2 1.13.0.
+  
+  Follow-up to c129d0b1a8769b352a3cf906fa0d3919b4a8ea3d #17561
+  Ref: https://github.com/curl/curl/pull/17561#issuecomment-2959583138
+  
+  Closes #17577
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit 4dabcf4c48be33b92a430b1f49670d86a8ea5b80
+date: 2025-06-14
+message:
+  lib: remove superfluous setopt break for CURLOPT_SSL_FALSESTART
+  
+  Reported-by: 4lan.m
+  Ref: https://github.com/curl/curl/commit/1e2e808defe6850295baa002d07cde9a129ec791#r159957160
+  Follow-up to 1e2e808defe6850295baa002d07cde9a129ec791 #17595
+  
+  Closes #17615
+files (1):
+  lib/setopt.c
+
+========
+commit 924c7e15dce54cfe70920e4a3bad4886835f1c4e
+date: 2025-06-14
+message:
+  tidy-up: update deprecated status of some symbols/options
+  
+  `CURLOPT_SSL_FALSESTART` / `--false-start`, Secure Transport, BearSSL,
+  GSKit, MesaLink, NSS.
+  
+  Follow-up to 1e2e808defe6850295baa002d07cde9a129ec791 #17595
+  Follow-up to 08a3e8e19a59d1530bfb208e187ac7c34c978dfd #16677
+  
+  Closes #17605
+files (6):
+  docs/cmdline-opts/false-start.md
+  docs/libcurl/curl_easy_setopt.md
+  docs/libcurl/opts/CURLOPT_SSL_FALSESTART.md
+  docs/libcurl/symbols-in-versions
+  include/curl/curl.h
+  src/tool_listhelp.c
+
+========
+commit 2f312a14da94068d58b6a39f79f82acd0bf82149
+date: 2025-06-15
+message:
+  warnless: replace `read()`/`write()` wrapper functions with macros (Windows)
+  
+  Map them to `_read()`/`_write()` (with underscore) to avoid recursive
+  mapping and to use the non-compatibility naming on Windows.
+  
+  https://learn.microsoft.com/cpp/c-runtime-library/reference/read
+  https://learn.microsoft.com/cpp/c-runtime-library/reference/write
+  
+  Follow-up to 6239146e931fd3127f6994975a56d1b4884a708a
+  
+  Closes #17619
+files (2):
+  lib/curlx/warnless.c
+  lib/curlx/warnless.h
+
+========
+commit 17f2a220a99db30bacd66df4df677dfb0a18b405
+date: 2025-06-15
+message:
+  openssl: Fix openssl engines
+  
+  - Return CURLE_OK if the engine successfully loaded.
+  
+  Prior to this change:
+  
+  When loading an openssl engine, the result code is initialized to
+  CURLE_SSL_ENGINE_NOTFOUND, but is never set to CURLE_OK when the engine
+  was successfully loaded. This causes curl to error out, falsely stating
+  engine not found when it actually was.
+  
+  Broken since f2ce6c46 (precedes 8.14.0) which added support for using
+  engines and providers at the same time.
+  
+  Fixes https://github.com/curl/curl/issues/17617
+  Closes https://github.com/curl/curl/pull/17618
+files (1):
+  lib/vtls/openssl.c
+
+========
+commit 66d35ee5d4c184fff90d545426ca4525c6ad966d
+date: 2025-06-15
+message:
+  lib: avoid reusing unclean connection
+  
+  When `curl_easy_cleanup()` is invoked while still being part
+  of a multi handle, the code will auto-remove it. But since the
+  connection was detached first, the code in
+  `curl_multi_remove_handle()` that invalidates dirty connections
+  did not bite.
+  
+  Attach the connection *after* the possible remove from a multi
+  handle, so that connection reuse can be prevented.
+  
+  Add test753 to reproduce and verify the fix. This required adding
+  the new debug env var CURL_FTP_PWD_STOP, to have a transfer return
+  from multi_perform() early with a connection that does not show
+  and pending input.
+  
+  Reported-by: Brian Harris
+  
+  Fixes https://github.com/curl/curl/issues/17578
+  Closes https://github.com/curl/curl/pull/17607
+files (7):
+  docs/libcurl/libcurl-env-dbg.md
+  lib/ftp.c
+  lib/url.c
+  tests/data/Makefile.am
+  tests/data/test753
+  tests/libtest/Makefile.inc
+  tests/libtest/lib753.c
+
+========
+commit 984c96e307a84f16cf62976f81414e98f7b7ad22
+date: 2025-06-15
+message:
+  digest: fix build with disabled digest auth
+  
+  Fix building with `--disable-digest-auth`. Make test cases run in such
+  a build. Add such a build to our CI jobs.
+  
+  Reported-by: Tristan Perrault
+  Fixes #17612
+  Closes #17614
+files (78):
+  .github/workflows/linux.yml
+  lib/vauth/vauth.h
+  tests/data/test1001
+  tests/data/test1002
+  tests/data/test1030
+  tests/data/test1060
+  tests/data/test1061
+  tests/data/test1071
+  tests/data/test1079
+  tests/data/test1095
+  tests/data/test1229
+  tests/data/test1284
+  tests/data/test1285
+  tests/data/test1286
+  tests/data/test1412
+  tests/data/test1418
+  tests/data/test1437
+  tests/data/test153
+  tests/data/test154
+  tests/data/test1568
+  tests/data/test167
+  tests/data/test168
+  tests/data/test169
+  tests/data/test175
+  tests/data/test177
+  tests/data/test2024
+  tests/data/test2026
+  tests/data/test2027
+  tests/data/test2028
+  tests/data/test2030
+  tests/data/test2058
+  tests/data/test2059
+  tests/data/test206
+  tests/data/test2061
+  tests/data/test2063
+  tests/data/test2064
+  tests/data/test2066
+  tests/data/test2067
+  tests/data/test2069
+  tests/data/test2076
+  tests/data/test245
+  tests/data/test246
+  tests/data/test258
+  tests/data/test259
+  tests/data/test273
+  tests/data/test335
+  tests/data/test388
+  tests/data/test540
+  tests/data/test551
+  tests/data/test552
+  [... 28 more files]
+
+========
+commit 6b016cec5528542d701fe630d7ee17f0d53fe3d8
+date: 2025-06-15
+message:
+  tidy-up: two comments
+  
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  Follow-up to df1ff17f88a623b12c13ffd893ca4ac47c5f04d1 #17418
+  
+  Closes #17624
+files (2):
+  CMakeLists.txt
+  lib/vtls/schannel_verify.c
+
+========
+commit 639d5e0f5e943885d053e266c342379dcfa83563
+date: 2025-06-15
+message:
+  tests: tidy up server main function, whitespace and README
+  
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  
+  Closes #17625
+files (3):
+  tests/server/first.c
+  tests/unit/README.md
+  tests/unit/curlcheck.h
+
+========
+commit 3186a20483b4c829cb211d48393285ecc95c4273
+date: 2025-06-15
+message:
+  build: drop `HAVE_SYS_SOCKET_H` and `HAVE_SYS_TIME_H` macros
+  
+  Both are available with well-known conditions, under non-Windows, and
+  `curl/curl.h` already uses them. `sys/time.h` is also necessary for
+  mingw-w64 for `gettimeofday()`.
+  
+  Follow-up to 56d5982312f8360b020738cbfeefe7990991550e #17522
+  
+  Closes #17581
+files (18):
+  CMake/CurlTests.c
+  CMake/OtherTests.cmake
+  CMake/unix-cache.cmake
+  CMakeLists.txt
+  acinclude.m4
+  configure.ac
+  lib/config-mac.h
+  lib/config-os400.h
+  lib/config-plan9.h
+  lib/config-riscos.h
+  lib/config-win32.h
+  lib/curl_config.h.cmake
+  lib/curl_setup_once.h
+  lib/curlx/inet_ntop.h
+  lib/curlx/inet_pton.h
+  lib/setup-win32.h
+  m4/curl-functions.m4
+  tests/libtest/lib1960.c
+
+========
+commit ee066732963b7051a8d2fd56fa91a4ce0b444bd5
+date: 2025-06-15
+message:
+  build: sync tests unity builds between cmake and autotools
+  
+  Instead of relying on CMake's built-in unity feature, use `mk-unity.pl`,
+  as already done with autotools. It simplified the build, shortens logs
+  and makes debugging easier because of the fewer build variations.
+  It also allows testing / fixing with cmake and those automatically apply
+  to autotools builds too. cmake builds can be much-much faster, esp.
+  when working the builds themselves.
+  
+  It also enables "unity" in old cmake versions. Basically every test
+  target is a single generated .c source.
+  
+  Also:
+  - drop a `lib` unity workaround for libtests with autotools after fixing
+    the issue in libtests itself. It drops a few exceptions and makes
+    libcurl build faster (in autotools unity).
+  - fix another `lib` autotools unity issue and drop the workaround for it
+    from `mk-unity.pl`. `srcdir` was missing from the header path.
+  - simplify `mk-unity.pl` command-lines, drop exclusions.
+  
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  
+  Closes #17628
+files (9):
+  docs/examples/CMakeLists.txt
+  lib/Makefile.am
+  scripts/mk-unity.pl
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+
+========
+commit fffec3d7e90b032a03eee2192e68f8baf913b3b4
+date: 2025-06-15
+message:
+  tests/server: drop memdebug option
+  
+  I added it just in case when removing enabled-by-default memdebug
+  from test servers. Apparently it broke after recent changes. It's
+  probably not a widely used feature and does not seem to be worth fixing.
+  It creates odd dependencies as the error message indicates:
+  
+  ```
+  [28/54] Building C object tests/server/CMakeFiles/servers.dir/__/__/lib/memdebug.c.obj
+  FAILED: tests/server/CMakeFiles/servers.dir/__/__/lib/memdebug.c.obj
+  [...]
+  lib/memdebug.c: In function 'curl_dbg_log':
+  lib/memdebug.c:465:12: error: implicit declaration of function 'mvsnprintf'; did you mean 'vsnprintf'? [-Wimplicit-function-declaration]
+    465 |   nchars = mvsnprintf(buf, sizeof(buf), format, ap);
+        |            ^~~~~~~~~~
+        |            vsnprintf
+  lib/memdebug.c:465:12: warning: nested extern declaration of 'mvsnprintf' [-Wnested-externs]
+  ```
+  
+  This patch is dropping these build options:
+  - cmake: `ENABLE_SERVER_DEBUG`
+  - autotools: `--enable-server-debug` / `--disable-server-debug`
+  
+  Follow-up to a16485a42ea5dabe6c327179a1678ad04d1c6b2f #16705
+  
+  Closes #17629
+files (6):
+  CMakeLists.txt
+  configure.ac
+  docs/INSTALL-CMAKE.md
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/Makefile.inc
+
+========
+commit 34792307ffdf219e7528db6e91fd66a1ef829e44
+date: 2025-06-15
+message:
+  build: drop unused variables in tests
+  
+  Follow-up to fffec3d7e90b032a03eee2192e68f8baf913b3b4 #17629
+  Follow-up to ee066732963b7051a8d2fd56fa91a4ce0b444bd5 #17628
+files (2):
+  tests/libtest/Makefile.am
+  tests/server/CMakeLists.txt
+
+========
+commit 253e1e94c66a01299308b23d5abf56a67dda61be
+date: 2025-06-16
+message:
+  autotools: drop no longer necessary `--srcdir` unity options
+  
+  Follow-up to ee066732963b7051a8d2fd56fa91a4ce0b444bd5 #17628
+  
+  Closes #17632
+files (2):
+  lib/Makefile.am
+  src/Makefile.am
+
+========
+commit bb9955c86571836ec7ff2541a22bbe28ca1ac16d
+date: 2025-06-16
+message:
+  tests/libtest: merge `MEMPTR` into `UTILS`
+  
+  Follow-up to ee066732963b7051a8d2fd56fa91a4ce0b444bd5 #17628
+  
+  Closes #17633
+files (3):
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+
+========
+commit 2ac18d7ae46e9a8ba2355353a94072ca13a91ba9
+date: 2025-06-16
+message:
+  mk-unity: include the embedded source name in the output
+  
+  Closes #17634
+files (1):
+  scripts/mk-unity.pl
+
+========
+commit cde81e4398f2944e60c73f38823dafa305a5a2f4
+date: 2025-06-16
+message:
+  memdebug: include in unity batch
+  
+  Before this patch `memdebug.c` was compiled as a separate source in
+  unity builds. This was necessary because `memdebug.c` failed to compile
+  if `memdebug.h` was included before it, in `CURLDEBUG` mode. This patch
+  fixes this issue and allows to compile `memdebug.c` as part of the unity
+  source batch. This removes an exception and makes builds perform a notch
+  better.
+  
+  - introduce `CURL_SCLOSE()` macro as an immutable synonym of `sclose()`.
+  - memdebug: replace `sclose()` reference with `CURL_SCLOSE()` to compile
+    as expected when `sclose()` is overridden by `memdebug.h`.
+  - memdebug: make it not break when including `memdebug.h` before it in
+    `CURLDEBUG` mode. Do this by calling low-level functions as
+    `(function)`.
+  - autotools, cmake: drop memdebug exception, include it like any other
+    source file. This is now possible because `memdebug.c` doesn't break
+    if `memdebug.h` was included before it, in `CURLDEBUG` builds.
+  - mk-unity: drop `--exclude` option. No longer used after this patch.
+  - drop `MEMDEBUG_NODEFINES` macro hack. No longer necessary.
+  
+  Ref: #16747
+  Closes #16746
+  Closes #16738
+  Closes #17631
+files (7):
+  lib/CMakeLists.txt
+  lib/Makefile.am
+  lib/curl_memory.h
+  lib/curl_setup_once.h
+  lib/memdebug.c
+  lib/memdebug.h
+  scripts/mk-unity.pl
+
+========
+commit 6828009695a951195efbd6def3856feaa0e769fd
+date: 2025-06-16
+message:
+  windows: fixup `fopen()` in `CURLDEBUG` builds
+  
+  Introduce an immutable `CURL_FOPEN()` macro to store the `fopen()`
+  mapping on Windows. Then use that instead `(fopen)` from `memdebug.c`.
+  It makes CURLDEBUG builds use the correct `fopen` wrapper on Windows.
+  This macro is only defined on Windows, as of this patch.
+  
+  This is necessary after cde81e4398f2944e60c73f38823dafa305a5a2f4,
+  which no longer applies the default `fopen()` override to `memdebug.c`.
+  
+  Also:
+  - curl_setup.h: de-dupe, simplify Windows file I/O function overrides.
+  - curl_memory.h: fix to reset `fopen` to `curlx_win32_fopen()` on
+    Windows. Before this patch it reset it to stock `fopen()`.
+  
+  Follow-up to cde81e4398f2944e60c73f38823dafa305a5a2f4 #17631
+  
+  Closes #16747
+files (3):
+  lib/curl_memory.h
+  lib/curl_setup.h
+  lib/memdebug.c
+
+========
+commit 739c09c8a4111b3ee00b0004f5a3f67e00ba3aeb
+date: 2025-06-16
+message:
+  tests: bundle http clients, de-dupe, enable for MSVC
+  
+  To make building the http client tests faster, with no duplication, by
+  using the build method that other test binaries already use.
+  
+  The difference compared to other tests is that these don't use internal
+  libcurl headers or code. With the exception of `curl_config.h`, for
+  a feature macro.
+  
+  Before this patch, these tests were built like examples.
+  
+  Also:
+  - de-duplicate code and give unique names to colliding symbols.
+  - add local getopt implementation and enable all code for MSVC.
+    Adapted for curl via Public Domain source:
+    https://github.com/skeeto/getopt/blob/4e618ef782dc80b2cf0307ea74b68e6a62b025de/getopt.h
+    Credits-to: Christopher Wellons
+    Thanks!
+  
+  Closes #17627
+files (25):
+  scripts/mk-unity.pl
+  tests/CMakeLists.txt
+  tests/http/clients/.gitignore
+  tests/http/clients/CMakeLists.txt
+  tests/http/clients/Makefile.am
+  tests/http/clients/Makefile.inc
+  tests/http/clients/first.c
+  tests/http/clients/first.h
+  tests/http/clients/h2_pausing.c
+  tests/http/clients/h2_serverpush.c
+  tests/http/clients/h2_upgrade_extreme.c
+  tests/http/clients/hx_download.c
+  tests/http/clients/hx_upload.c
+  tests/http/clients/tls_session_reuse.c
+  tests/http/clients/upload_pausing.c
+  tests/http/clients/ws_data.c
+  tests/http/clients/ws_pingpong.c
+  tests/http/test_02_download.py
+  tests/http/test_07_upload.py
+  tests/http/test_08_caddy.py
+  tests/http/test_09_push.py
+  tests/http/test_17_ssl_use.py
+  tests/http/test_19_shutdown.py
+  tests/http/test_20_websockets.py
+  tests/http/testenv/client.py
+
+========
+commit 62349e45a818e50b5cdcd017c149f9dc87fce9fe
+date: 2025-06-16
+message:
+  multi: fix polling with pending input
+  
+  When multi creates the pollset of a transfer, it checks now if
+  a connection (FIRST/SECONDARY) socket waits on POLLIN and has input data
+  pending in filters (relevant to OpenSSL's new read ahead). If so, it
+  triggers a timeout on the transfer via EXPIRE_RUN_NOW.
+  
+  This fixes sporadic stalls in test 988 when running event based.
+  
+  Closes #17636
+files (3):
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/multi.c
+
+========
+commit 6d00b06e167c4a19a561731ca4210fe2d625f312
+date: 2025-06-16
+message:
+  GHA/windows: avoid libtool wrapper for `tunits`
+  
+  To sync it with other test binaries.
+  
+  Closes #17640
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit 539d11297d36cff0bca7dda1f217186f060d577d
+date: 2025-06-16
+message:
+  tests/http/clients: drop hack and use `curl_setup.h` again
+  
+  Sync build properties with libtests.
+  
+  This allows accessing macros from `curl_config.h`, for feature flags.
+  Smoothens out platform bumps, allowing to drop local replicas from
+  client sources. It enables using Windows wrappers, e.g. for `fopen()`.
+  
+  Also fix client sources to use `curl_mfprintf()` where curl format
+  strings are used. (To avoid build failure with older mingw-w64, e.g.
+  6.4.0 in CI.)
+  
+  Follow-up to 739c09c8a4111b3ee00b0004f5a3f67e00ba3aeb #17627
+  
+  Closes #17642
+files (7):
+  tests/http/clients/CMakeLists.txt
+  tests/http/clients/Makefile.am
+  tests/http/clients/Makefile.inc
+  tests/http/clients/first.h
+  tests/http/clients/h2_pausing.c
+  tests/http/clients/h2_upgrade_extreme.c
+  tests/http/clients/tls_session_reuse.c
+
+========
+commit 1454aa17d631b49cf35b149271a62193b31a1068
+date: 2025-06-17
+message:
+  http2: do not delay RST send on aborted transfer
+  
+  When a transfer is done prematurely, a RST is generated to the server,
+  but was not send right away due to send buffering.
+  
+  Flush the send buffer in a best effort when transfer is done.
+  
+  Reported-by: Michael Kaufmann
+  Fixes #17611
+  Closes #17638
+files (1):
+  lib/http2.c
+
+========
+commit 6270b41f92605514a95fc4e67e262596bddd8d89
+date: 2025-06-17
+message:
+  multi: do no expire a blocked transfer
+  
+  When checking to expire a transfer with input data pending, also assess
+  the blocked status and do not EXPIRE_RUN_NOW a transfer that is blocked
+  on READ/WRITE.
+  
+  Follow-up to 62349e45a818e50b5cdcd017c149f9dc87fce9fe #17636
+  
+  Closes #17639
+files (1):
+  lib/multi.c
+
+========
+commit 3135ed0d8404a456ce5d40079243691a16ae9ddb
+date: 2025-06-17
+message:
+  tests: make sshserver less verbose
+  
+  Only display top of key files in verbose mode.
+  
+  Follow-up to 89f306ae40b678bd91595ba41fe5f9d5ed374897 #16781
+  
+  Closes #17647
+files (1):
+  tests/sshserver.pl
+
+========
+commit 260ec730c2ecdb777392d6d13363297fcc01d3dd
+date: 2025-06-17
+message:
+  GHA: update rojopolis/spellcheck-github-actions digest to 63aba94
+  
+  Closes #17643
+files (1):
+  .github/workflows/checkdocs.yml
+
+========
+commit 9b7c488f17dd64fe11ded87620a0ba219d7e1ec0
+date: 2025-06-17
+message:
+  tests/http/clients: move to tests/client
+  
+  To have all the tests binaries directly under the tests directory.
+  
+  There seems to be no issue adding non-http test clients to this subdir.
+  
+  Closes #17637
+files (21):
+  .github/workflows/windows.yml
+  configure.ac
+  tests/CMakeLists.txt
+  tests/Makefile.am
+  tests/client/.gitignore
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/client/Makefile.inc
+  tests/client/first.c
+  tests/client/first.h
+  tests/client/h2_pausing.c
+  tests/client/h2_serverpush.c
+  tests/client/h2_upgrade_extreme.c
+  tests/client/hx_download.c
+  tests/client/hx_upload.c
+  tests/client/tls_session_reuse.c
+  tests/client/upload_pausing.c
+  tests/client/ws_data.c
+  tests/client/ws_pingpong.c
+  tests/http/Makefile.am
+  tests/http/testenv/client.py
+
+========
+commit 9e3492690b8d15a81f029516ae7e06a2de5863b9
+date: 2025-06-17
+message:
+  cmake: drop passing redundant `CURL_STATICLIB` in examples and clients
+  
+  It's set implicitly via libcurl.
+  
+  Closes #17655
+files (2):
+  docs/examples/CMakeLists.txt
+  tests/client/CMakeLists.txt
+
+========
+commit a282d89a8af6ef0ab65a0ca9baacd00c79be415d
+date: 2025-06-18
+message:
+  cmake: drop redundant macro from test clients
+  
+  Not necessary now that test clients #include `curl_setup.h`.
+  
+  Follow-up to 539d11297d36cff0bca7dda1f217186f060d577d #17642
+  
+  Closes #17657
+files (1):
+  tests/client/CMakeLists.txt
+
+========
+commit eb01ac3fc8e1b1c8d8e1195d76da124bd6eff8d1
+date: 2025-06-18
+message:
+  cmake: move `OUTPUT` argument in the `add_custom_command()` line
+  
+  For greppability.
+  
+  Closes #17658
+files (6):
+  src/CMakeLists.txt
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+
+========
+commit a4a13c96ca43bf262d2460d013c5cb05724fb09c
+date: 2025-06-18
+message:
+  build: sync build scripts between client/libtest
+  
+  Closes #17660
+files (3):
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/libtest/CMakeLists.txt
+
+========
+commit af309fb17b3af6c519e8b09e4e01a891b8fe20bd
+date: 2025-06-19
+message:
+  tests/client: use `curl_mfprintf()`
+  
+  Replacing `fprintf()`. `curl_mfprintf()` is a public libcurl API.
+  
+  Following the same change made for libtests.
+  
+  Follow-up to 255aac56f9773d7c138816bfe0390293f7da33a5 #17253
+  
+  Closes #17651
+files (11):
+  tests/client/first.c
+  tests/client/first.h
+  tests/client/h2_pausing.c
+  tests/client/h2_serverpush.c
+  tests/client/h2_upgrade_extreme.c
+  tests/client/hx_download.c
+  tests/client/hx_upload.c
+  tests/client/tls_session_reuse.c
+  tests/client/upload_pausing.c
+  tests/client/ws_data.c
+  tests/client/ws_pingpong.c
+
+========
+commit ea782134e527589f4f67c949f0283816366a3f7b
+date: 2025-06-19
+message:
+  autotools: simplify configuration in tests, examples
+  
+  - GHA/windows: make a mingw autotools build static only.
+  - GHA/windows: fix a CI script issue with the build above.
+  - src: fix to pass `LIBCURL_PC_LIBS_PRIVATE` instead of `LINKFLAGS`.
+    This makes the libs propagate to tunits, making the local hack there
+    unnecessary. `LINKFLAGS` had this single use in the repo, and it was
+    empty in local tests.
+  - tests: drop passing redundant `LIBCURL_PC_LDFLAGS_PRIVATE`.
+  - tests: drop redundant target name from config variables.
+  - examples, tests/client: drop `LIBDIR` temp variables with single uses.
+  - examples, tests: formatting to sync `Makefile.am` scripts with each
+    other.
+  
+  Closes #17661
+files (8):
+  .github/workflows/windows.yml
+  docs/examples/Makefile.am
+  src/Makefile.am
+  tests/client/Makefile.am
+  tests/libtest/Makefile.am
+  tests/server/Makefile.am
+  tests/tunit/Makefile.am
+  tests/unit/Makefile.am
+
+========
+commit d9b89d4fa94a095ee5b41738d743e92dc9e8b72e
+date: 2025-06-19
+message:
+  cmake: sync tests scripts by using the variable `BUNDLE`
+  
+  To reduce the diff between tests CMakeFiles.txt, and syncing with
+  autotools, which already used the `BUNDLE` variable like this.
+  
+  Also:
+  - fold lines that went over 132 chars after this change.
+  - autotools: sync order of macros with cmake.
+  
+  Closes #17667
+files (7):
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+
+========
+commit 6ef7696d12dbca13aae0c88ed2082f5b18cce1e8
+date: 2025-06-19
+message:
+  tests/client: drop autotools logic no longer necessary
+  
+  Not necessary now that test clients #include `curl_setup.h`.
+  
+  Follow-up to 539d11297d36cff0bca7dda1f217186f060d577d #17642
+  
+  Closes #17668
+files (1):
+  tests/client/Makefile.am
+
+========
+commit 69642330a3673364ba873fc1aabab5e85fa8da79
+date: 2025-06-19
+message:
+  cmake: sync `target_link_libraries()` order in tests more
+  
+  Closes #17669
+files (3):
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+
+========
+commit 548873921cde197aa1d40216c594c76738031374
+date: 2025-06-19
+message:
+  cmake: use `target_link_options()` when available
+  
+  To pass `-municode` to the linker. Before this patch we passed this via
+  `target_link_libraries()` which is designed to pass libraries. Keep
+  using it for old CMake versions, where no better alternative existed.
+  
+  https://cmake.org/cmake/help/latest/command/target_link_options.html
+  
+  Also:
+  - also pass `-municode` as `PRIVATE` for old cmake versions.
+    (it should not make a difference because no target depends on the curl
+    tool, but this seem to be the modern, non-ambiguous syntax.)
+  - unfold a bunch of split lines for greppability of `add_library()` and
+    `add_executable()` commands.
+  - quote a string.
+  
+  Closes #17670
+files (2):
+  lib/CMakeLists.txt
+  src/CMakeLists.txt
+
+========
+commit 8e47c8a764282605e54328853f55a4c8d323f2b1
+date: 2025-06-19
+message:
+  build: tidy up header paths, use srcdir where possible
+  
+  To improve readability.
+  
+  Also add more comments on why each is necessary.
+  
+  Closes #17630
+files (13):
+  lib/Makefile.am
+  src/CMakeLists.txt
+  src/Makefile.am
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/tunit/CMakeLists.txt
+  tests/tunit/Makefile.am
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+
+========
+commit 9fc05357ef91e9d5a3c6662a30a67c96cac0b2e5
+date: 2025-06-19
+message:
+  tests/server: make all global vars/funcs static
+  
+  Also merge `util.h` into `util.c`.
+  
+  Closes #17671
+files (13):
+  tests/server/Makefile.inc
+  tests/server/dnsd.c
+  tests/server/getpart.c
+  tests/server/getpart.h
+  tests/server/mqttd.c
+  tests/server/resolve.c
+  tests/server/rtspd.c
+  tests/server/sockfilt.c
+  tests/server/socksd.c
+  tests/server/sws.c
+  tests/server/tftpd.c
+  tests/server/util.c
+  tests/server/util.h
+
+========
+commit 35d0c047ce713298f15771649ffe7662404628f0
+date: 2025-06-19
+message:
+  lib: make `curlx_wait_ms()` and use it
+  
+  Move function to curlx/, change all callers.
+  
+  Also:
+  - src: replace local implementation.
+  - tests/client: replace local ad-hoc sleep code.
+  - tests/libtest: replace local `wait_ms()` implementation.
+  - lib1531: replace local ad-hoc sleep code.
+  - tests/server: replace local, simplified copy.
+  - tests/server: formatting, drop some unused headers.
+  
+  Closes #17641
+files (45):
+  lib/Makefile.inc
+  lib/curlx/curlx.h
+  lib/curlx/wait.c
+  lib/curlx/wait.h
+  lib/easy.c
+  lib/multi.c
+  lib/select.c
+  lib/select.h
+  lib/vtls/openssl.c
+  packages/vms/gnv_link_curl.com
+  src/Makefile.inc
+  src/tool_cb_rea.c
+  src/tool_operate.c
+  src/tool_sleep.c
+  tests/client/Makefile.inc
+  tests/client/first.h
+  tests/client/ws_data.c
+  tests/client/ws_pingpong.c
+  tests/libtest/Makefile.inc
+  tests/libtest/first.c
+  tests/libtest/first.h
+  tests/libtest/lib1506.c
+  tests/libtest/lib1515.c
+  tests/libtest/lib1517.c
+  tests/libtest/lib1531.c
+  tests/libtest/lib1542.c
+  tests/libtest/lib1565.c
+  tests/libtest/lib2301.c
+  tests/libtest/lib2304.c
+  tests/libtest/lib2402.c
+  tests/libtest/lib2404.c
+  tests/libtest/lib2502.c
+  tests/libtest/lib670.c
+  tests/libtest/test.h
+  tests/server/Makefile.inc
+  tests/server/dnsd.c
+  tests/server/mqttd.c
+  tests/server/rtspd.c
+  tests/server/sockfilt.c
+  tests/server/socksd.c
+  tests/server/sws.c
+  tests/server/tftpd.c
+  tests/server/util.c
+  tests/unit/unit2600.c
+  winbuild/MakefileBuild.vc
+
+========
+commit 916f241f2f9d73b97388a47fcec57f320ea77e3d
+date: 2025-06-19
+message:
+  lib: make `CURLX_SET_BINMODE()` and use it
+  
+  Use it from libtests' `first.c` and thus also from units, and tunits.
+  
+  Also:
+  - cmake: drop stray `curltool` lib dependency for units.
+  - units: stop depending on `src` headers.
+  - tests/server: drop depending on `src` headers.
+    (the remaining one listed in the comments, `tool_xattr.h`, was not
+    actually used from servers.)
+  - tests/server: drop duplicate curlx headers.
+    (Except `warnless.h`, which is tricky on Windows.)
+  
+  Closes #17672
+files (18):
+  lib/Makefile.inc
+  lib/curlx/binmode.h
+  lib/curlx/curlx.h
+  src/Makefile.inc
+  src/tool_formparse.c
+  src/tool_getparam.c
+  src/tool_operate.c
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/first.c
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/mqttd.c
+  tests/server/sockfilt.c
+  tests/server/socksd.c
+  tests/server/sws.c
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+
+========
+commit 6c1a7541fb144e95fb11ba26c0b341d4c68436fc
+date: 2025-06-19
+message:
+  tftpd: use `CURLMIN()` macro
+  
+  Closes #17674
+files (1):
+  tests/server/tftpd.c
+
+========
+commit 00427701573be171545f2511e4b897ceffd2ac3d
+date: 2025-06-19
+message:
+  warnless: drop parts of the `read`/`write` preprocessor hack (Windows)
+  
+  The `#undef` hack is no longer necessary after changing the redifitions
+  to not map back to the original symbols.
+  
+  This makes it unnecessary to repeat the redefinitions after compiling
+  `warnless.c` itself (in unity mode).
+  
+  Which in turns makes it unnecessary to include `warnless.h` again, to
+  trigger such redefinition.
+  
+  This also means that `read`/`write` are now redefined on Windows from
+  the first inclusion of `warnless.h`.
+  
+  Also:
+  - tests/server: drop a repeat `warnless.h` include, that is unnecessary
+    after this patch.
+  - tests/unit: drop repeat `warnless.h` include.
+  - tests/libtest: drop repeat `warnless.h` includes.
+  - tests/libtest: formatting.
+  
+  Follow-up to 2f312a14da94068d58b6a39f79f82acd0bf82149 #17619
+  Follow-up to 84338c4de2d7c798e3c270c9610d51a4ad18a90b #12331
+  Follow-up to 6239146e931fd3127f6994975a56d1b4884a708a
+  
+  Closes #17673
+files (97):
+  lib/curlx/warnless.c
+  lib/curlx/warnless.h
+  tests/libtest/lib1485.c
+  tests/libtest/lib1500.c
+  tests/libtest/lib1501.c
+  tests/libtest/lib1502.c
+  tests/libtest/lib1506.c
+  tests/libtest/lib1507.c
+  tests/libtest/lib1508.c
+  tests/libtest/lib1509.c
+  tests/libtest/lib1510.c
+  tests/libtest/lib1515.c
+  tests/libtest/lib1522.c
+  tests/libtest/lib1523.c
+  tests/libtest/lib1531.c
+  tests/libtest/lib1540.c
+  tests/libtest/lib1541.c
+  tests/libtest/lib1542.c
+  tests/libtest/lib1552.c
+  tests/libtest/lib1553.c
+  tests/libtest/lib1554.c
+  tests/libtest/lib1556.c
+  tests/libtest/lib1557.c
+  tests/libtest/lib1558.c
+  tests/libtest/lib1559.c
+  tests/libtest/lib1560.c
+  tests/libtest/lib1564.c
+  tests/libtest/lib1565.c
+  tests/libtest/lib1591.c
+  tests/libtest/lib1592.c
+  tests/libtest/lib1598.c
+  tests/libtest/lib1900.c
+  tests/libtest/lib1901.c
+  tests/libtest/lib1903.c
+  tests/libtest/lib1905.c
+  tests/libtest/lib1906.c
+  tests/libtest/lib1907.c
+  tests/libtest/lib1908.c
+  tests/libtest/lib1910.c
+  tests/libtest/lib1911.c
+  tests/libtest/lib1912.c
+  tests/libtest/lib1913.c
+  tests/libtest/lib1915.c
+  tests/libtest/lib1916.c
+  tests/libtest/lib1918.c
+  tests/libtest/lib1919.c
+  tests/libtest/lib1977.c
+  tests/libtest/lib2023.c
+  tests/libtest/lib2032.c
+  tests/libtest/lib2306.c
+  [... 47 more files]
+
+========
+commit 9edd968792d816a6af4c42edcb6fa4825e5c09c3
+date: 2025-06-19
+message:
+  easy: fix comment-documentation
+  
+  -> easy_perform() is the INTERNAL interface that performs a blocking[...]
+  
+  Closes #17664
+files (1):
+  lib/easy.c
+
+========
+commit 879b6075a1132c137920060ed262b3f5a58c18c2
+date: 2025-06-19
+message:
+  test1596: let test pass after year 2036
+  
+  Background:
+  As part of my work on reproducible builds for openSUSE, I check that
+  software still gives identical build results in the future. The usual
+  offset is +16 years, because that is how long I expect some software
+  will be used in some places. This showed up failing tests in our package
+  build. See https://reproducible-builds.org/ for why this matters.
+  
+  I tested that it passes on x86_64 in year 2041 and i586 in year 2037.
+  
+  (but on i586, I got `TESTFAIL: These test cases failed: 31 46 61 1415`)
+  
+  Closes #17665
+files (1):
+  tests/data/test1596
+
+========
+commit 171b62375965fbf5f02e66f587a83043059ae41a
+date: 2025-06-19
+message:
+  cmake: build `stubgss` library for libtests to match autotools
+  
+  Used by test 2056 and 2057, in a way that's Linux- & autotools-specific.
+  This patch builds it for all Unix, syncing cmake with autotools.
+  
+  Adapt the two tests to find the library in CMake builds as well.
+  
+  Tested OK on Linux. (CI does not test this. The corresponding jobs build
+  in debug mode, while the `LD_PRELOAD` feature is locked to non-debug.)
+  
+  On macOS it didn't load without building everything for aarch64e arch:
+  "../bld/tests/libtest/libstubgss.dylib' (mach-o file, but is
+  an incompatible architecture (have 'arm64', need 'arm64e'))"
+  With that fixed it still did not load correctly and/or the tests did not
+  pass. So, for macOS these tests remain disabled.
+  
+  Also:
+  - GHA/macos: build for aarch64e. (recognized by Apple clang as of this
+    patch. llvm and gcc fall back to aarch64.)
+  
+  Follow-up to 56d949d31ad182a22bd3bad25b1a902b635d549d #1687
+  
+  Closes #17653
+files (7):
+  .github/workflows/macos.yml
+  tests/data/test2056
+  tests/data/test2057
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+  tests/runtests.pl
+
+========
+commit 614febca516322f7add283adffa60385e009f7b1
+date: 2025-06-19
+message:
+  lib530, 582: smoothen out minor differences
+  
+  Fix indentation, casts, a few other minor difference between these tests
+  that share a common codebase.
+  
+  Closes #17649
+files (2):
+  tests/libtest/lib530.c
+  tests/libtest/lib582.c
+
+========
+commit 11c211c33c0a4d4affedf640f15dda782c7bf22c
+date: 2025-06-19
+message:
+  build: sync curlx build variables and script
+  
+  Between src and tests, both in autotools and cmake.
+  
+  Closes #17675
+files (10):
+  src/Makefile.am
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/client/Makefile.inc
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/Makefile.inc
+
+========
+commit 726e7bba4c7e63558489ef905f5a47fb637e5d37
+date: 2025-06-20
+message:
+  cmake: simplify handling generated `lib1521.c` in libtests
+  
+  Also unfold line and sync with other tests.
+  
+  Closes #17676
+files (3):
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+
+========
+commit 8d270732b62f6432d97044a66f4fd2bd9fd26677
+date: 2025-06-20
+message:
+  autotools: drop `$top_builddir/src` from src header path
+  
+  There is no generated header or source in `$top_builddir/src`, that src
+  would #include. Also syncing with cmake.
+  
+  Closes #17679
+files (1):
+  src/Makefile.am
+
+========
+commit 63381421f5ae632a0916cbbeabaa1bd07017d0ae
+date: 2025-06-20
+message:
+  connection: eliminate member `remote_addr`
+  
+  Used to be a pointer set (and cleared) by the socket connection filters
+  to a struct in their contexts. Instead, add a filter query method to
+  obtain the pointer when needed.
+  
+  Closes #17385
+files (8):
+  lib/cf-socket.c
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/ftp.c
+  lib/krb5.c
+  lib/tftp.c
+  lib/urldata.h
+  lib/vquic/curl_msh3.c
+
+========
+commit b2eb44492206ca1a2abf2cef35425804ecfb5542
+date: 2025-06-20
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit e60103cbb861e1feff8497b7d87827666a866a1f
+date: 2025-06-20
+message:
+  http: explicitly ignore parsing errors for Retry-After
+  
+  Add (void) and explain in comment.
+  
+  Closes #17682
+files (1):
+  lib/http.c
+
+========
+commit 0d70dfb79b6fc887e26355efba10eaa8779c8416
+date: 2025-06-20
+message:
+  xfer: manage pause bits
+  
+  Concentrate the handling of KEEP_RECV_PAUSE and KEEP_SEND_PAUSE into
+  common transfer functions. Setting or clearing these bits requires
+  subsequent actions involving connection events and client reader/writer
+  notifications. Have it in one place.
+  
+  Closes #17650
+files (9):
+  lib/cw-out.c
+  lib/easy.c
+  lib/mime.c
+  lib/multi.c
+  lib/request.c
+  lib/sendf.c
+  lib/speedcheck.c
+  lib/transfer.c
+  lib/transfer.h
+
+========
+commit aaebb45f58b3f62876a68c17c71ac37d98f1b3bb
+date: 2025-06-20
+message:
+  tests: drop useless "nodist_SOURCES" assignments
+  
+  They cause automake warnings and have no effect.
+  
+  Closes #17688
+files (3):
+  tests/client/Makefile.am
+  tests/libtest/Makefile.am
+  tests/server/Makefile.am
+
+========
+commit f9548bf20e8df812ac9a21c86c42da3ba4c97783
+date: 2025-06-20
+message:
+  url: fix NULL deref with bad password when no user is provided
+  
+  Closes #17659
+files (1):
+  lib/url.c
+
+========
+commit 149d436457ba87ac5f19c3b9dfbfd6d1b5733d76
+date: 2025-06-20
+message:
+  test1599: verify a bad FTP password with no user
+  
+  Verifies the fix from #17659
+  
+  Closes #17687
+files (4):
+  tests/data/Makefile.am
+  tests/data/test1599
+  tests/libtest/Makefile.inc
+  tests/libtest/lib1599.c
+
+========
+commit fdf50d64b8cd270bc733278f139dfd001d5cf0d7
+date: 2025-06-20
+message:
+  ftp: fix prequotes for a directory in URL
+  
+  Allow prequotes to be sent after curl has changed the working directory,
+  just before the listing command if the URL is a directory.
+  
+  FTP state machine is updated with the new FTP_LIST_PREQUOTE state and
+  FTP_RETR_LIST_TYPE type.
+  
+  Test 754 verifies
+  
+  Fixes #8602
+  Closes #17616
+files (4):
+  lib/ftp.c
+  lib/ftp.h
+  tests/data/Makefile.am
+  tests/data/test754
+
+========
+commit 4a686ee6b0002b26774fe148a95945e5d3db17c9
+date: 2025-06-20
+message:
+  docs: fix documentation of connect_only 2
+  
+  Setting CURLOPT_CONNECT_ONLY with value 2 is only defined
+  for WebSocket and the effect on other protocols is undetermined.
+  That includes the HTTP urls.
+  
+  Fixes #17621
+  Reported-by: Kirill Obukhov
+  Closes #17635
+files (1):
+  docs/libcurl/opts/CURLOPT_CONNECT_ONLY.md
+
+========
+commit 3b4e84c44f73ec16af2b4fd0eb2a6d625180bd8e
+date: 2025-06-20
+message:
+  ftplistparser: split parse_unix into sub functions
+  
+  Closes #17608
+files (1):
+  lib/ftplistparser.c
+
+========
+commit 657e0240f5dfbdd17d153d9f82bbf97190fd20db
+date: 2025-06-20
+message:
+  GHA: update rojopolis/spellcheck-github-actions digest to 35a02ba
+  
+  Closes #17686
+files (1):
+  .github/workflows/checkdocs.yml
+
+========
+commit 0d647a8a76d0f75d309f375e315a901def274ba0
+date: 2025-06-20
+message:
+  tests: make `Makefile.inc` files 80 columns
+  
+  Since all code fits within that, it is more convenient.
+  
+  Co-authored-by: Viktor Szakats
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  
+  Closes #17623
+files (2):
+  tests/libtest/Makefile.inc
+  tests/unit/Makefile.inc
+
+========
+commit 73ad54f7b0c6e2c6daece680733a05f9e67494c2
+date: 2025-06-21
+message:
+  docs: fix docs for CURLOPT_PREQUOTE after #17616
+  
+  Closes #17690
+files (3):
+  docs/TODO
+  docs/cmdline-opts/quote.md
+  docs/libcurl/opts/CURLOPT_PREQUOTE.md
+
+========
+commit 612c5a8a2e966d66cbf282465be7128abede1370
+date: 2025-06-21
+message:
+  docs: fix broken link in INSTALL.md
+  
+  In INSTALL.md file, the link that points to CURL-DISABLE was broken,
+  so I fixed this issue changing the link from only "CURL-DISABLE.md" to
+  "https://github.com/curl/curl/blob/master/docs/CURL-DISABLE.md".
+  
+  Fixes https://github.com/curl/curl-www/issues/427
+  Closes #17654
+files (1):
+  docs/INSTALL.md
+
+========
+commit 17f8b1db5c3e5ac95e1ab72563701626818899d0
+date: 2025-06-21
+message:
+  docs: fix broken link in CODE_REVIEW.md
+  
+  In CODE_REVIEW.md file, the link that points to CONTRIBUTE was broken,
+  so I fixed this issue changing the link from only "CONTRIBUTE.md" to
+  "https://curl.se/dev/contribute.html".
+  
+  Closes #17656
+files (1):
+  docs/CODE_REVIEW.md
+
+========
+commit b7c676d13f0988bde9bb0e4c3cfc688072cdb2e0
+date: 2025-06-21
+message:
+  vtls: change send/recv signatures of tls backends
+  
+  Similar to connection filter changes, return a CURLcode and the
+  read/written amount as size_t *.
+  
+  Closes #17593
+files (8):
+  lib/vtls/gtls.c
+  lib/vtls/mbedtls.c
+  lib/vtls/openssl.c
+  lib/vtls/rustls.c
+  lib/vtls/schannel.c
+  lib/vtls/vtls.c
+  lib/vtls/vtls_int.h
+  lib/vtls/wolfssl.c
+
+========
+commit ccb65643b6a6570f79432bb18418367ecba458ad
+date: 2025-06-21
+message:
+  cmake: omit clang-tidy on internal libs curlu and curltool
+  
+  Skip clang-tidy while compiling curlu and curltool internal libraries.
+  To save about 1 minute per run. These libraries compile the lib and src
+  sources a second time, with the `UNITTESTS` macro enabled, which makes
+  tiny difference, for internal use. I figure it's not worth the extra CI
+  (and local) time because finding extra issues in these passes is
+  unlikely, and if found, not critical.
+  
+  autotools also doesn't check curlu and curltool with clang-tidy.
+  
+  Ref: https://github.com/curl/curl/pull/17680#issuecomment-2991730158
+  Ref: https://stackoverflow.com/questions/61867616/ignore-certain-files-when-using-clang-tidy
+  Ref: https://cmake.org/cmake/help/latest/prop_tgt/LANG_CLANG_TIDY.html
+  
+  Follow-up to fabfa8e4024473035b3e5c3c30c330be726d9bb4 #15825
+  
+  Closes #17693
+files (2):
+  lib/CMakeLists.txt
+  src/CMakeLists.txt
+
+========
+commit 7d8fa8276d4df7a89056ef4bfd1fee47efd56aa6
+date: 2025-06-21
+message:
+  tests: drop `BUNDLE_SRC` variable
+  
+  Derive it from `$BUNDLE` instead. autotools seems to be already relying
+  on `$BUNDLE_SRC` being equal to `$BUNDLE.c`. (I haven't realized this
+  before aaebb45f58b3f62876a68c17c71ac37d98f1b3bb.)
+  
+  Also drop redundant `nodist_<target>_SOURCE` lines in tunits and units.
+  
+  Follow-up to aaebb45f58b3f62876a68c17c71ac37d98f1b3bb #17688
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  
+  Closes #17692
+files (15):
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/client/Makefile.inc
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/Makefile.inc
+  tests/tunit/CMakeLists.txt
+  tests/tunit/Makefile.am
+  tests/tunit/Makefile.inc
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+  tests/unit/Makefile.inc
+
+========
+commit e3d9675924325bda60ff44510ada012d47962cde
+date: 2025-06-21
+message:
+  libssh: fix incorrect return value in myssh_in_AUTH_PKEY_INIT
+  
+  In the unlikely case that no SSH auth methods are supported, the
+  previous code would return 0 from myssh_in_AUTH_PKEY_INIT. However,
+  following the code path, it seems like it should be returning SSH_ERROR,
+  as set in myssh_to_ERROR (through myssh_to_GSSAPI_AUTH,
+  myssh_to_KEY_AUTH and myssh_to_PASSWD_AUTH).
+  
+  In actuality, this is unlikely to occur, as the similar code in
+  myssh_in_AUTHLIST would have already returned an error in this scenario.
+  However setting a return value and then ignoring it is a bit fishy and
+  should be documented if this is intended.
+  
+  I believe this used to return an error, but was changed in the recent
+  re-factoring of this code.
+  
+  Closes #17691
+files (1):
+  lib/vssh/libssh.c
+
+========
+commit 84b62696d93695cd936b33c7917186df240ee291
+date: 2025-06-21
+message:
+  top-complexity: lower max allowed complexity threshold to 90
+  
+  Down from 100. Also make it show all functions with complexity > 65
+  (down from 70).
+  
+  Closes #17689
+files (1):
+  scripts/top-complexity
+
+========
+commit 9a2663322c330ff11275abafd612e9c99407a94a
+date: 2025-06-21
+message:
+  curl: implement non-blocking STDIN read on Windows
+  
+  Implements a seperate read thread for STDIN on Windows when curl is run
+  with -T/--upload-file .
+  
+  This uses a similar technique to the nmap/ncat project, spawning a
+  seperate thread which creates a loop-back bound socket, sending STDIN
+  into this socket, and reading from the other end of said TCP socket in a
+  non-blocking way in the rest of curl.
+  
+  Fixes #17451
+  Closes #17572
+files (4):
+  src/tool_cb_rea.c
+  src/tool_doswin.c
+  src/tool_doswin.h
+  src/tool_operate.c
+
+========
+commit 97a0ce8f89399497e5c4a49b9daaa6125666d90f
+date: 2025-06-21
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit 7aa8d1eea1fe60b26e88abe2c672f70bf30f63cc
+date: 2025-06-21
+message:
+  build: tidy up `Makefile.inc` use in lib and src
+  
+  - cmake: use `CURL_RCFILES` instead of literal.
+  - cmake: use `LIB_RCFILES` instead of literal.
+  - cmake: fix comments.
+  - autotools: use `CURL_RCFILES` in `EXTRA_DIST`.
+  - autotools: use `LIB_RCFILES` in `EXTRA_DIST`.
+  - autotools: fix comments.
+  - autotools: fix indentation.
+  
+  Closes #17694
+files (4):
+  lib/CMakeLists.txt
+  lib/Makefile.am
+  src/CMakeLists.txt
+  src/Makefile.am
+
+========
+commit 779937f8400910924154afafb85dedbe95b7dffa
+date: 2025-06-21
+message:
+  multi: add dirty bitset
+  
+  Add a bitset `dirty` to the multi handle. The presence of a transfer int
+  he "dirty" set means: this transfer has something to do ASAP.
+  
+  "dirty" is set by multiplexing protocols like HTTP/2 and 3 when
+  encountering response data for another transfer than the current one.
+  "dirty" is set by protocols that want to be called.
+  
+  Implementation:
+  
+  * just an additional `uint_bset` in the multi handle
+  * `Curl_multi_mark_dirty()` to add a transfer to the dirty set.
+  * `multi_runsingle()` clears the dirty bit of the transfer at
+     start. Without new dirty marks, this empties the set after
+     al dirty transfers have been run.
+  * `multi_timeout()` immediately gives the current time and
+     timeout_ms == 0 when dirty transfers are present.
+  * multi_event: marks all transfers tracked for a socket as dirty.
+    Then marks all expired transfers as dirty. Then it runs
+    all dirty transfers.
+  
+  With this mechanism:
+  
+  * Most uses of `EXPIRE_RUN_NOW` are replaced by `Curl_multi_mark_dirty()`
+  * `Curl_multi_mark_dirty()` is cheaper than querying if a transfer is
+    already dirty or set for timeout. There is no need to check, just do it.
+  * `data->state.select_bits` is eliminated. We need no longer to
+    simulate a poll event to make a transfer run.
+  
+  Closes #17662
+files (20):
+  lib/cf-h2-proxy.c
+  lib/connect.c
+  lib/doh.c
+  lib/easy.c
+  lib/http2.c
+  lib/imap.c
+  lib/multi.c
+  lib/multi_ev.c
+  lib/multi_ev.h
+  lib/multihandle.h
+  lib/multiif.h
+  lib/transfer.c
+  lib/urldata.h
+  lib/vquic/curl_msh3.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vssh/libssh.c
+  lib/vssh/libssh2.c
+  lib/vssh/wolfssh.c
+
+========
+commit 70779199f3cb163c3199d109a544187b6507d839
+date: 2025-06-21
+message:
+  cf: replace the method get_host with query
+  
+  Connection filters had a method `get_host()` which had not really been
+  documented. Since then, the cf had the `query()` method added. Replace
+  the separate get_host with query.
+  
+  Add `CF_QUERY_HOST_PORT` as query to connection filters to retrieve
+  which remote hostname and port the filter (or its sub-filter) is talking
+  to. The query is implemented by HTTP and SOCKS filters, all others pass
+  it through.
+  
+  Add `Curl_conn_get_current_host()` to retrieve the remote host and port
+  for a connection. During connect, this will return the host the
+  connection is talking to right now. Before/After connect, this will
+  return `conn->host.name`.
+  
+  This is used by SASL authentication.
+  
+  Closes #17419
+files (19):
+  lib/cf-h1-proxy.c
+  lib/cf-h2-proxy.c
+  lib/cf-haproxy.c
+  lib/cf-https-connect.c
+  lib/cf-socket.c
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/connect.c
+  lib/curl_sasl.c
+  lib/http2.c
+  lib/http_proxy.c
+  lib/http_proxy.h
+  lib/socks.c
+  lib/vquic/curl_msh3.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vtls/vtls.c
+  tests/unit/unit2600.c
+
+========
+commit 64fe36aaa0b6bf3118ffb979d254773cf6e12b08
+date: 2025-06-21
+message:
+  tests/server/util.c: include netinet/in6.h
+  
+  for sockaddr_in6
+  
+  Reported-by: Randall S. Becker
+  Bug: https://curl.se/mail/lib-2025-06/0016.html
+  Closes #17695
+files (1):
+  tests/server/util.c
+
+========
+commit bbadbd77953236ce7f292c896c0c3c8306e78a9a
+date: 2025-06-21
+message:
+  docs: mention that the netrc file works without port numbers
+  
+  Closes #17698
+files (2):
+  docs/cmdline-opts/netrc.md
+  docs/libcurl/opts/CURLOPT_NETRC.md
+
+========
+commit e29f11f2d63f5ab7f0a1c071cd5280ad2b84d11e
+date: 2025-06-22
+message:
+  tests/server: drop `memdebug.h`
+  
+  It's no longer used in any build configuration.
+  
+  Follow-up to fffec3d7e90b032a03eee2192e68f8baf913b3b4 #17629
+  
+  Closes #17700
+files (9):
+  tests/server/dnsd.c
+  tests/server/getpart.c
+  tests/server/mqttd.c
+  tests/server/resolve.c
+  tests/server/rtspd.c
+  tests/server/sockfilt.c
+  tests/server/socksd.c
+  tests/server/sws.c
+  tests/server/tftpd.c
+
+========
+commit 52f58ebb104033a5a06779efd60c608e94729d37
+date: 2025-06-22
+message:
+  curl_get_line: make sure lines end with newline
+  
+  Verify with test 792 and 793
+  
+  Reported-by: z2_
+  Closes #17697
+files (5):
+  lib/curl_get_line.c
+  tests/data/Makefile.am
+  tests/data/test744
+  tests/data/test792
+  tests/data/test793
+
+========
+commit 855acb3bb07e0dd06b5722218eb5fded333f7ce0
+date: 2025-06-22
+message:
+  cmake: add target property dumper helper function
+  
+  It's pretty rough and a giant hack, but helps debugging and findind ways
+  while navigating the CMake maze. I find it sad CMake doesn't have
+  a built-in function for this that works correctly in all situations.
+  It's invaluable to be able to see what properties and values an object
+  has.
+  
+  It's also possible there is a better solution to this, but I could not
+  find it.
+  
+  Cherry-picked from #16973
+  
+  Closes #17701
+files (1):
+  CMake/Utilities.cmake
+
+========
+commit 855ae7651360d5fbe490634edb86da9f05d1d559
+date: 2025-06-22
+message:
+  tests/libtest: drop `TEST_HANG_TIMEOUT` redefinition hack
+  
+  Before this patch the code relied on re-initializing `TEST_HANG_TIMEOUT`
+  macro before compiling each test, to allow them each to override it to
+  a custom value for single tests. Thie required re-including `test.h`
+  into each test.
+  
+  After this patch this macro becomes a global, immutable, default. Tests
+  which want to override it can now use alternate macros that do accept
+  a custom timeout. The only test currently affected is lib1501.
+  
+  Follow-up to 2c27a67daa1b76859c18d63e4e1f528db05b5e13 #17590
+  
+  Closes #17702
+files (2):
+  tests/libtest/lib1501.c
+  tests/libtest/test.h
+
+========
+commit 4d4d09eb7f4233ce0e03aec7bbf99a70892630fb
+date: 2025-06-22
+message:
+  cmake: drop reference to future variable [ci skip]
+  
+  Follow-up to 855acb3bb07e0dd06b5722218eb5fded333f7ce0 #17701
+files (1):
+  CMake/Utilities.cmake
+
+========
+commit 6a0cd4feb7c337f840493e2cab1a6ce5a89a9540
+date: 2025-06-22
+message:
+  tests: make individual test sources compile cleanly
+  
+  Tidy up headers and includes to ensure all individual test source
+  compile cleanly (but not link). To allow running clang-tidy (and
+  possibly other static analyzers) on them. It also improves readability
+  and allows to verify them locally, without the bundle logic.
+  
+  clang-tidy ignores #included C files, so it's blind to bundle C files
+  the include these tests. The current workaround of embedding has
+  a couple of downsides:. meaningless filenames and line numbers,
+  missing issues, messing up self header paths. Thus, running it on
+  individual sources would be beneficial.
+  
+  Also:
+  - de-duplicate includes.
+  - untangle some includes.
+  - formatting/indentation fixes.
+  - merge `getpart.h` into `first.h`.
+  
+  Ref: https://github.com/curl/curl/pull/17680#issuecomment-2991730158
+  
+  Closes #17703
+files (259):
+  scripts/mk-unity.pl
+  tests/client/first.c
+  tests/client/first.h
+  tests/client/h2_pausing.c
+  tests/client/h2_serverpush.c
+  tests/client/h2_upgrade_extreme.c
+  tests/client/hx_download.c
+  tests/client/hx_upload.c
+  tests/client/tls_session_reuse.c
+  tests/client/upload_pausing.c
+  tests/client/ws_data.c
+  tests/client/ws_pingpong.c
+  tests/libtest/first.c
+  tests/libtest/first.h
+  tests/libtest/lib1156.c
+  tests/libtest/lib1308.c
+  tests/libtest/lib1485.c
+  tests/libtest/lib1500.c
+  tests/libtest/lib1501.c
+  tests/libtest/lib1502.c
+  tests/libtest/lib1506.c
+  tests/libtest/lib1507.c
+  tests/libtest/lib1508.c
+  tests/libtest/lib1509.c
+  tests/libtest/lib1510.c
+  tests/libtest/lib1511.c
+  tests/libtest/lib1512.c
+  tests/libtest/lib1513.c
+  tests/libtest/lib1514.c
+  tests/libtest/lib1515.c
+  tests/libtest/lib1517.c
+  tests/libtest/lib1518.c
+  tests/libtest/lib1520.c
+  tests/libtest/lib1522.c
+  tests/libtest/lib1523.c
+  tests/libtest/lib1525.c
+  tests/libtest/lib1526.c
+  tests/libtest/lib1527.c
+  tests/libtest/lib1528.c
+  tests/libtest/lib1529.c
+  tests/libtest/lib1530.c
+  tests/libtest/lib1531.c
+  tests/libtest/lib1532.c
+  tests/libtest/lib1533.c
+  tests/libtest/lib1534.c
+  tests/libtest/lib1535.c
+  tests/libtest/lib1536.c
+  tests/libtest/lib1537.c
+  tests/libtest/lib1538.c
+  tests/libtest/lib1540.c
+  [... 209 more files]
+
+========
+commit d1f036c424a52eec67ec6f548cecd462a3f12dcc
+date: 2025-06-22
+message:
+  cmake: configure c-ares header directory in project root (was: lib)
+  
+  The c-ares header directory was added to the header path within `lib`,
+  as opposed to every other dependency which added them in the root
+  `CMakeLists.txt`. Such exception is no longer necessary. This patch
+  aligns c-ares header setup with the rest of dependencies. And also with
+  autotools, which also makes no exception here.
+  
+  Cherry-picked from #17705
+  Cherry-picked from #16973
+  
+  Closes #17707
+files (2):
+  CMakeLists.txt
+  lib/CMakeLists.txt
+
+========
+commit 83a8818cfebe5f2a4bab5c9ddc55fd64b5629296
+date: 2025-06-22
+message:
+  h2_serverpush: fix file handle leaks reported by clang-tidy
+  
+  clang-tidy (20.1.6) found it locally consistently. Missed in CI.
+  
+  Closes #17706
+files (1):
+  tests/client/h2_serverpush.c
+
+========
+commit 8128a17e714049c446e60b3f20d7f903c392b398
+date: 2025-06-22
+message:
+  rustls: don't try printing the not provided file
+  
+  Caught by gcc (Ubuntu 12.3.0-1ubuntu1~22.04) 12.3.0:
+  ```
+  vtls/rustls.c: In function ‘cr_connect’:
+  vtls/rustls.c:857:61: warning: ‘%s’ directive argument is null [-Wformat-overflow=]
+    857 |     failf(data, "rustls: must provide certificate with key '%s'",
+        |                                                             ^~
+  ```
+  
+  Closes #17704
+files (1):
+  lib/vtls/rustls.c
+
+========
+commit 9a26be1e6ad45eb6c46af1d7a5e0be273b14fe1b
+date: 2025-06-22
+message:
+  GHA: update msys2/setup-msys2 digest to 40677d3
+  
+  After:
+  MINGW64_NT-10.0-20348 runnervmdy573 3.6.3-1f8def9f.x86_64 2025-06-18 07:19 UTC x86_64 Msys
+  
+  Before:
+  MINGW64_NT-10.0-20348 runnervmdy573 3.5.7-2644508f.x86_64 2025-02-06 19:32 UTC x86_64 Msys
+  
+  Closes #17708
+files (2):
+  .github/workflows/distcheck.yml
+  .github/workflows/windows.yml
+
+========
+commit 9837dd429a0998341aaf70b377f17506a7e9f0d5
+date: 2025-06-22
+message:
+  GHA/windows: drop MSYS2 runtime downgrades
+  
+  No longer necessary after bumping the default runtime to a version
+  fixing the previously experienced performance drop.
+  
+  Thanks to MSYS2/Cygwin teams for the help and fix.
+  
+  Follow-up to 9a26be1e6ad45eb6c46af1d7a5e0be273b14fe1b #17708
+  Follow-up to d4896d94f2e9530d47bf519c9d9b790720bf10a4 #16424
+  
+  Closes #17710
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit e088e104549421914da9170eeead72a43d42c028
+date: 2025-06-22
+message:
+  cmake: replace the way clang-tidy verifies tests, fix issues found
+  
+  Replace existing `mk-unity.pl` `--embed` workaround with running
+  `clang-tidy` manually on individual test source instead. This aligns
+  with how clang-tidy works and removes `mk-unity.pl` from the solution.
+  
+  Also:
+  - mqttd: fix potentially uninitialized buffer by zero filling it.
+    ```
+    tests/server/mqttd.c:484:41: error: The left operand of '<<' is a garbage value
+      [clang-analyzer-core.UndefinedBinaryOperatorResult,-warnings-as-errors]
+      484 |       payload_len = (size_t)(buffer[10] << 8) | buffer[11];
+          |                                         ^
+    [...]
+    tests/server/mqttd.c:606:45: error: The left operand of '<<' is a garbage value
+      [clang-analyzer-core.UndefinedBinaryOperatorResult,-warnings-as-errors]
+      606 |       topiclen = (size_t)(buffer[1 + bytes] << 8) | buffer[2 + bytes];
+          |                                             ^
+    ```
+  - sockfilt: fix potential out-of-bound pointer:
+    ```
+    tests/server/sockfilt.c:1128:33: error: The 2nd argument to 'send' is a buffer
+       with size 17010 but should be a buffer with size equal to or greater than
+       the value of the 3rd argument (which is 18446744073709551615)
+       [clang-analyzer-unix.StdCLibraryFunctions,-warnings-as-errors]
+     1128 |         ssize_t bytes_written = swrite(sockfd, buffer, buffer_len);
+          |                                 ^
+    ```
+  - clang-tidy: suppress bogus `bzero()` warnings that happens
+    inside the notorious `FD_ZERO()` macros, on macOS.
+  
+  Ref: https://github.com/curl/curl/pull/17680#issuecomment-2991730158
+  
+  Closes #17705
+files (14):
+  .github/workflows/linux.yml
+  CMake/Macros.cmake
+  CMakeLists.txt
+  lib/Makefile.am
+  scripts/mk-unity.pl
+  src/Makefile.am
+  tests/CMakeLists.txt
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+  tests/server/mqttd.c
+  tests/server/sockfilt.c
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+
+========
+commit 85bf8b19acd9a346c239e3c8c853f0dbe440070e
+date: 2025-06-22
+message:
+  cmake: sync tests scripts with each other and autotools (more)
+  
+  Closes #17711
+files (2):
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+
+========
+commit 2cdc02f49f57faf0a12144b37b10ec7737d715f5
+date: 2025-06-23
+message:
+  libcurl-env.md: drop LOGNAME, USER and NTLMUSER
+  
+  They were used for NTLM-WB, which support was removed for back in 8.8.0
+  
+  Closes #17713
+files (1):
+  docs/libcurl/libcurl-env.md
+
+========
+commit aed828cc5171aeb53d613847b469c2a0160dd3c4
+date: 2025-06-23
+message:
+  tests/dnsd: read config from file
+  
+  Make the <dns> tag in a test case control what is stored there. Also
+  documented. Make test 2102 and 2103 use the new tag.
+  
+  Lets the test case config the A and AAAA contents the server replies
+  with. Initial work for the HTTPS RR exists, but does not yet work.
+  
+  Closes #17543
+files (8):
+  docs/tests/FILEFORMAT.md
+  tests/data/Makefile.am
+  tests/data/test2102
+  tests/data/test2103
+  tests/globalconfig.pm
+  tests/runner.pm
+  tests/server/Makefile.inc
+  tests/server/dnsd.c
+
+========
+commit a2de3f08e327b749c5a518aef61ef7d06ebcae97
+date: 2025-06-23
+message:
+  tests/libtest: call `curlx_now_init()` for unit 1399, 2600 (Windows)
+  
+  Follow-up to 35d0c047ce713298f15771649ffe7662404628f0 #17641
+  
+  Closes #17714
+files (2):
+  tests/libtest/Makefile.inc
+  tests/libtest/first.c
+
+========
+commit 6425ce47df7e71d5ba607170a59d5a198bb4f026
+date: 2025-06-23
+message:
+  tests/libtest: use `curltime` from curlx
+  
+  Replacing the local implementation.
+  
+  Closes #17716
+files (10):
+  tests/libtest/first.c
+  tests/libtest/lib1501.c
+  tests/libtest/lib1507.c
+  tests/libtest/lib1564.c
+  tests/libtest/lib530.c
+  tests/libtest/lib582.c
+  tests/libtest/test.h
+  tests/libtest/testtrace.c
+  tests/libtest/testutil.c
+  tests/libtest/testutil.h
+
+========
+commit c7a63196981aab13a9434c55774d6db94654b19b
+date: 2025-06-23
+message:
+  multi: clear the dirty set of transfers no longer processing
+  
+  When a transfer is no longer processed, it might still apear in the
+  dirty bitset. Clear the dirty bit when this condition is encountered.
+  
+  Closes #17718
+files (2):
+  lib/multi.c
+  tests/libtest/lib530.c
+
+========
+commit 36a3cd5374784193233a704181bc1fa8a08b15b5
+date: 2025-06-23
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit 2636828eee3ea87635a04b680e0fa5d0c6a94c71
+date: 2025-06-23
+message:
+  tests: drop unused or redundant includes
+  
+  Closes #17717
+files (108):
+  tests/client/first.h
+  tests/client/h2_pausing.c
+  tests/libtest/first.c
+  tests/libtest/lib1485.c
+  tests/libtest/lib1500.c
+  tests/libtest/lib1501.c
+  tests/libtest/lib1502.c
+  tests/libtest/lib1506.c
+  tests/libtest/lib1507.c
+  tests/libtest/lib1508.c
+  tests/libtest/lib1509.c
+  tests/libtest/lib1510.c
+  tests/libtest/lib1515.c
+  tests/libtest/lib1522.c
+  tests/libtest/lib1523.c
+  tests/libtest/lib1531.c
+  tests/libtest/lib1540.c
+  tests/libtest/lib1541.c
+  tests/libtest/lib1542.c
+  tests/libtest/lib1552.c
+  tests/libtest/lib1553.c
+  tests/libtest/lib1556.c
+  tests/libtest/lib1557.c
+  tests/libtest/lib1558.c
+  tests/libtest/lib1559.c
+  tests/libtest/lib1560.c
+  tests/libtest/lib1565.c
+  tests/libtest/lib1568.c
+  tests/libtest/lib1569.c
+  tests/libtest/lib1591.c
+  tests/libtest/lib1592.c
+  tests/libtest/lib1598.c
+  tests/libtest/lib1599.c
+  tests/libtest/lib1900.c
+  tests/libtest/lib1901.c
+  tests/libtest/lib1903.c
+  tests/libtest/lib1905.c
+  tests/libtest/lib1906.c
+  tests/libtest/lib1907.c
+  tests/libtest/lib1908.c
+  tests/libtest/lib1910.c
+  tests/libtest/lib1911.c
+  tests/libtest/lib1912.c
+  tests/libtest/lib1913.c
+  tests/libtest/lib1915.c
+  tests/libtest/lib1918.c
+  tests/libtest/lib1919.c
+  tests/libtest/lib1960.c
+  tests/libtest/lib1977.c
+  tests/libtest/lib2032.c
+  [... 58 more files]
+
+========
+commit 05382f3e78bd302b00c82c1873f07747adbc3690
+date: 2025-06-23
+message:
+  asyn-ares: remove redundant NULL check
+  
+  Closes #17720
+files (1):
+  lib/asyn-ares.c
+
+========
+commit 63011ac638d83a92294ed5682dbb91484b1ff8d3
+date: 2025-06-23
+message:
+  tests: use %b64[] to base64 data
+  
+  ... instead of storing the data base64 encoded.
+  
+  Closes #17721
+files (75):
+  tests/data/test1075
+  tests/data/test1087
+  tests/data/test1088
+  tests/data/test1101
+  tests/data/test1134
+  tests/data/test1168
+  tests/data/test1178
+  tests/data/test1204
+  tests/data/test1212
+  tests/data/test1237
+  tests/data/test1248
+  tests/data/test1249
+  tests/data/test1250
+  tests/data/test1251
+  tests/data/test1259
+  tests/data/test1296
+  tests/data/test1331
+  tests/data/test1401
+  tests/data/test1428
+  tests/data/test16
+  tests/data/test1630
+  tests/data/test167
+  tests/data/test1910
+  tests/data/test2
+  tests/data/test2023
+  tests/data/test2024
+  tests/data/test2025
+  tests/data/test2026
+  tests/data/test2029
+  tests/data/test2032
+  tests/data/test2040
+  tests/data/test208
+  tests/data/test2081
+  tests/data/test233
+  tests/data/test234
+  tests/data/test242
+  tests/data/test256
+  tests/data/test257
+  tests/data/test264
+  tests/data/test275
+  tests/data/test278
+  tests/data/test279
+  tests/data/test299
+  tests/data/test3
+  tests/data/test301
+  tests/data/test3100
+  tests/data/test3101
+  tests/data/test317
+  tests/data/test318
+  tests/data/test346
+  [... 25 more files]
+
+========
+commit 1a70977a83c30d58282ec75a1b2352e775209074
+date: 2025-06-23
+message:
+  build: drop explicit curlx from hdr paths, refer headers with `curlx/` prefix
+  
+  To make all src and test code refer to curlx headers the same way.
+  
+  Also:
+  - src: move `curlx.h` include to `tool_setup.h`.
+  - src/tool_setup.h: drop stray `curlx/timeval.h`.
+  - servers: de-duplicate `curlx.h` and `curl_setup.h` includes.
+  - libtests, units: drop stray curlx sub-headers in favor of
+    `<curlx/curlx.h>`.
+  - tests: include `curlx.h` with `<>` instead of `""`. To match
+    other parts of the codebase.
+  
+  Closes #17680
+files (64):
+  src/CMakeLists.txt
+  src/Makefile.am
+  src/terminal.c
+  src/tool_cb_dbg.c
+  src/tool_cb_hdr.c
+  src/tool_cb_prg.c
+  src/tool_cb_rea.c
+  src/tool_cb_see.c
+  src/tool_cb_wrt.c
+  src/tool_cfgable.c
+  src/tool_dirhie.c
+  src/tool_doswin.c
+  src/tool_easysrc.c
+  src/tool_filetime.c
+  src/tool_findfile.c
+  src/tool_formparse.c
+  src/tool_getparam.c
+  src/tool_help.c
+  src/tool_helpers.c
+  src/tool_ipfs.c
+  src/tool_libinfo.c
+  src/tool_main.c
+  src/tool_msgs.c
+  src/tool_operate.c
+  src/tool_operhlp.c
+  src/tool_paramhlp.c
+  src/tool_parsecfg.c
+  src/tool_progress.c
+  src/tool_setopt.c
+  src/tool_setup.h
+  src/tool_ssls.c
+  src/tool_urlglob.c
+  src/tool_util.c
+  src/tool_vms.c
+  src/tool_writeout.c
+  src/tool_writeout_json.c
+  src/var.c
+  src/var.h
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/client/first.h
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/first.h
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/first.h
+  tests/server/sockfilt.c
+  tests/tunit/CMakeLists.txt
+  tests/tunit/Makefile.am
+  [... 14 more files]
+
+========
+commit bb50dee510a34db03bb963b88b51550166b34c37
+date: 2025-06-23
+message:
+  tests/server: de-dupe/merge three `sockdaemon()` clones into one
+  
+  Also: tidy up `if()` expressions here and there.
+  
+  Follow-up to f4f25505df1d2ede727071eb0c518368a206f64b #15000
+  
+  Closes #17719
+files (9):
+  tests/server/dnsd.c
+  tests/server/first.h
+  tests/server/mqttd.c
+  tests/server/rtspd.c
+  tests/server/sockfilt.c
+  tests/server/socksd.c
+  tests/server/sws.c
+  tests/server/tftpd.c
+  tests/server/util.c
+
+========
+commit c0cb3485fe24874b8d1d9cf0cb09d6a003bc53b1
+date: 2025-06-24
+message:
+  unit1302: expand the base64 encode/decode tests
+  
+  Closes #17726
+files (1):
+  tests/unit/unit1302.c
+
+========
+commit c4f94870897a49fb150954ce88a5c78105d7163f
+date: 2025-06-24
+message:
+  tidy-up: replace `<memdebug.h>` with `"memdebug.h"` (src, units)
+  
+  Closes #17722
+files (38):
+  src/slist_wc.c
+  src/terminal.c
+  src/tool_bname.c
+  src/tool_cb_dbg.c
+  src/tool_cb_hdr.c
+  src/tool_cb_prg.c
+  src/tool_cb_rea.c
+  src/tool_cb_see.c
+  src/tool_cb_wrt.c
+  src/tool_cfgable.c
+  src/tool_dirhie.c
+  src/tool_doswin.c
+  src/tool_easysrc.c
+  src/tool_findfile.c
+  src/tool_formparse.c
+  src/tool_getparam.c
+  src/tool_getpass.c
+  src/tool_help.c
+  src/tool_helpers.c
+  src/tool_ipfs.c
+  src/tool_libinfo.c
+  src/tool_main.c
+  src/tool_msgs.c
+  src/tool_operate.c
+  src/tool_operhlp.c
+  src/tool_paramhlp.c
+  src/tool_parsecfg.c
+  src/tool_setopt.c
+  src/tool_stderr.c
+  src/tool_urlglob.c
+  src/tool_util.c
+  src/tool_vms.c
+  src/tool_writeout.c
+  src/tool_xattr.c
+  src/var.c
+  tests/unit/unit1602.c
+  tests/unit/unit1603.c
+  tests/unit/unit1616.c
+
+========
+commit 3ea0f71ffa5abad001245baf9665c7d6c8560291
+date: 2025-06-24
+message:
+  build: stop checking for `sys/stat.h`
+  
+  It has been used unconditionally in `src` and `tests` since at least
+  2011-09-19 via fdecb56cbfcafe5b770c4181133655b89973f41e. There are
+  earlier unguarded references in `tests`.
+  
+  Also de-duplicate to include it just once.
+  
+  Ref: https://github.com/curl/curl/pull/17717#issuecomment-2996631026
+  
+  Closes #17724
+files (19):
+  .github/scripts/cmp-config.pl
+  CMake/unix-cache.cmake
+  CMake/win32-cache.cmake
+  CMakeLists.txt
+  configure.ac
+  lib/config-mac.h
+  lib/config-os400.h
+  lib/config-plan9.h
+  lib/config-riscos.h
+  lib/config-win32.h
+  lib/curl_config.h.cmake
+  lib/curl_setup_once.h
+  lib/vssh/libssh.c
+  lib/vtls/vtls.c
+  lib/vtls/vtls_scache.c
+  src/tool_cb_wrt.c
+  src/tool_dirhie.c
+  src/tool_findfile.c
+  src/tool_main.c
+
+========
+commit 8c9a9b87c20fd9184e0a6c7b5e2c42d727f0db62
+date: 2025-06-24
+message:
+  appveyor: move old cmake from VS2008 to VS2010
+  
+  In preparation of dropping the VS2008 job. To keep testing old cmake
+  (3.12.2) after that.
+  
+  Closes #17725
+files (1):
+  appveyor.yml
+
+========
+commit c153d9eadf41c894f71ece3dd4355c1990e08b97
+date: 2025-06-24
+message:
+  cmake: check USE_WINDOWS_SSPI when adding secur32 to CURL_LIBS
+  
+  Instead of CURL_WINDOWS_SSPI.
+  
+  When running CMake on Windows with no additional parameters (ie default
+  build configuration), the generated project files do not include the
+  `secur32.lib` library in the linker settings. This is because
+  the relevant check was looking at `CURL_WINDOWS_SSPI` instead of
+  `USE_WINDOWS_SSPI`.
+  
+  `USE_WINDOWS_SSPI` is enabled when building with SChannel (the default
+  on Windows), or if `CURL_WINDOWS_SSPI` is specified on the command line.
+  
+  Follow-up to 0d71b18153c8edb996738f8a362373fc72d0013b #17413
+  
+  Closes #17728
+files (1):
+  CMakeLists.txt
+
+========
+commit 65f8253336680bf2b3387796b6d08b6de69fca21
+date: 2025-06-24
+message:
+  bufq: remove the unused Curl_bufq_unwrite function
+  
+  Follow-up to 02edae54e8
+  
+  Closes #17730
+files (4):
+  docs/internals/BUFQ.md
+  lib/bufq.c
+  lib/bufq.h
+  tests/unit/unit2601.c
+
+========
+commit e80c893254ff3254188a708c9e37c44ae892ff39
+date: 2025-06-24
+message:
+  multi: xfer table/bitset, handle limits
+  
+  * calculate capacity growth on multi's xfer table and bitsets to
+    work correctly when approaching UINT_MAX
+  * uint-bset: track the first 64bit slot used. This avoids slot scans
+    on empty sets.
+  * uint-tbl: remove restriction to grow ot UINT_MAX, it is multi's
+    job to enforce limits suitable for its use
+  * test751: use curl_mfprintf() for error messages
+  
+  Closes #17731
+files (5):
+  lib/multi.c
+  lib/uint-bset.c
+  lib/uint-bset.h
+  lib/uint-table.c
+  tests/libtest/lib751.c
+
+========
+commit 04e90d4814117b35773a1a998fe1449c83f47183
+date: 2025-06-24
+message:
+  mk-lib1521: replace `printf` with `curl_mprintf`
+  
+  Ref: #17731
+  
+  Closes #17732
+files (1):
+  tests/libtest/mk-lib1521.pl
+
+========
+commit db512ee2677e036967ef861a71b1cfa14e537b4f
+date: 2025-06-24
+message:
+  tests/server: move memory init to `memptr.c`
+  
+  To sync with tests/libtest.
+  
+  Closes #17735
+files (3):
+  tests/server/Makefile.inc
+  tests/server/getpart.c
+  tests/server/memptr.c
+
+========
+commit 1ec0da014974aa0fad6c4e4b600810ac203bd5ce
+date: 2025-06-25
+message:
+  tests: constify, make consts static
+  
+  - lib509: constify an input string.
+  - add `static` to const data, where missing.
+  - tool1394: fix indentation.
+  
+  Closes #17736
+files (14):
+  tests/libtest/lib1560.c
+  tests/libtest/lib1948.c
+  tests/libtest/lib3102.c
+  tests/libtest/lib505.c
+  tests/libtest/lib509.c
+  tests/libtest/lib556.c
+  tests/libtest/stub_gssapi.c
+  tests/tunit/tool1394.c
+  tests/unit/unit1398.c
+  tests/unit/unit1601.c
+  tests/unit/unit1610.c
+  tests/unit/unit1611.c
+  tests/unit/unit1612.c
+  tests/unit/unit1655.c
+
+========
+commit f4649425f2d4a7bef1ce628f2450ee2a4477a06e
+date: 2025-06-25
+message:
+  build: fix libcurltool with cmake and tunits, related tidy-ups
+  
+  Sync how libcurltool is built in different modes and build systems.
+  
+  cmake:
+  - build libcurltool with curlx when building shared libcurl.
+    To make it possible to use standard libcurl when linking tunits.
+    Also syncing this with autotools.
+    The remaining difference is that cmake allows to select shared or
+    static for curl tool and tests/examples independently.
+  - fix to link with libcurl instead of libcurlu.
+    To sync with autotools and to link with the standard libcurl for
+    tool unit tests.
+  - fix `source_group()` to always include curlx sources.
+  - add missing 'curlx header files' source group.
+  
+  autotools:
+  - build libcurltool without curlx when building static libcurl in
+    non-unity builds.
+    To avoid double compilation, just to be thrown away at link time.
+    Also to sync with unity builds.
+  
+  both:
+  - sync source order between autotools and cmake.
+  - make sure to pass all headers with both autotools and cmake.
+    This is a no-op with cmake. Maybe a future patch should make sure
+    to not pass those to remove that noise.
+  
+  Ref: #17696
+  
+  Closes #17727
+files (4):
+  src/CMakeLists.txt
+  src/Makefile.am
+  src/Makefile.inc
+  tests/tunit/CMakeLists.txt
+
+========
+commit 26326c529765e8d998963049a7d355570e584ca0
+date: 2025-06-25
+message:
+  build: stubgss tidy-ups (in tests)
+  
+  - cmake: avoid running clang-tidy twice.
+  - autotools: do not pass curl/libtest-specific macros.
+  
+  Also:
+  - autotools: drop `CFLAG_CURL_SYMBOL_HIDING` from libtests.
+     Unused since 09437d8cd46ebc5fefbb578bc11d0ffc522de2f0 #14695
+  
+  Closes #17738
+files (2):
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+
+========
+commit 7ba58cf89c8bbe9b34b6b8be1a1249a7ee19028b
+date: 2025-06-25
+message:
+  autotools: drop headers from src mk-unity rules (fixup)
+  
+  Unnecessarily added in f4649425f2d4a7bef1ce628f2450ee2a4477a06e.
+  
+  Follow-up to f4649425f2d4a7bef1ce628f2450ee2a4477a06e #17727
+  
+  Closes #17742
+files (1):
+  src/Makefile.am
+
+========
+commit 40dcf5567c3c212c78c4671aeacba8f55ec013a1
+date: 2025-06-25
+message:
+  docs: reflect that delimiter-separated capath is only OpenSSL
+  
+  curl passes down the capath directly to the backends. OpenSSL will then
+  delimiter-separate this path internally to support multiple directories
+  (using its certificate hash scheme). However, the other backends
+  (wolfSSL, mbedTLS, gnutls) only expect a single directory (and do not
+  use the hash scheme, preferring to iterate the directory and load all
+  files). This adjusts the `--capath` documentation to reflect that
+  multiple paths is an OpenSSL-specific feature. Alternatively, curl could
+  delimiter-separate these itself, but I'm not sure it's worth it.
+  
+  Ref https://github.com/JuliaLang/NetworkOptions.jl/issues/41
+  
+  Closes #17737
+files (1):
+  docs/cmdline-opts/capath.md
+
+========
+commit 4c5672774f1b7b0227f51e4163d7f8445b10957e
+date: 2025-06-25
+message:
+  runtests.pl: fix sprintf() using one too many %s
+  
+  Closes #17740
+files (1):
+  tests/runtests.pl
+
+========
+commit b5593a6fe06db9541b6a6221085d9f959a8b0c54
+date: 2025-06-25
+message:
+  urlapi: use uppercase hex encoding
+  
+  For consistency. RFC 3986 section 2.1 says:
+  
+    "URI producers and normalizers should use uppercase hexadecimal digits
+    for all percent-encodings."
+  
+  Reported-by: Jeroen Ooms
+  Fixes #17685
+  Closes #17739
+files (7):
+  lib/escape.c
+  lib/escape.h
+  lib/urlapi.c
+  lib/vtls/keylog.c
+  tests/data/test1138
+  tests/data/test472
+  tests/libtest/lib1560.c
+
+========
+commit d22057d78b27278588bc8c5188d41120d7498566
+date: 2025-06-25
+message:
+  lib: address singleuse issues
+  
+  - markup some functions UNITTEST, so that they are static unless in a
+    unit test build
+  
+  - make some functions #ifdef UNITTESTS as they are only used from unit
+    tests
+  
+  - adjusted unit tests accordingly to use local prototypes for functions
+    not global in the library
+  
+  Closes #17734
+files (11):
+  lib/llist.c
+  lib/llist.h
+  lib/uint-bset.c
+  lib/uint-hash.c
+  lib/uint-spbset.c
+  lib/uint-spbset.h
+  lib/uint-table.c
+  lib/uint-table.h
+  tests/unit/unit1300.c
+  tests/unit/unit3212.c
+  tests/unit/unit3213.c
+
+========
+commit 6c85579c84cad3ff7d3d729c248cb23dfd7e2520
+date: 2025-06-25
+message:
+  cmake: enable soversion by default for OpenHarmony OS
+  
+  Closes #17743
+files (1):
+  lib/CMakeLists.txt
+
+========
+commit 4914c2177e084819da3e7e0eb9c69b1a96bb12ad
+date: 2025-06-25
+message:
+  autotools: detect and link `brotlicommon` library for brotli
+  
+  `brotlicommon` is necessary when linking brotli statically.
+  E.g. on Alpine Linux with `PKG_CONFIG='pkg-config --static'`.
+  
+  It also syncs brotli libs listed in `libcurl.pc` and `curl-config` with
+  those generated by cmake, which already listed `brotlicommon` there.
+  
+  Also:
+  - remove workaround from GHA/configure-vs-cmake CI jobs.
+  
+  Ref: https://github.com/curl/curl/commit/69cda1b7048ce7651b68040c8c4f14356c93033f
+  Follow-up to f2adb3b6d73cad0c28ec8a32f5fa969d0f6378a0 #15431
+  Reported-by: Christopher Boyd
+  Fixes #17678
+  Closes #17723
+files (2):
+  .github/workflows/configure-vs-cmake.yml
+  configure.ac
+
+========
+commit 83baac43a861e8b2d939e7a0a00456a4fbc5311c
+date: 2025-06-25
+message:
+  curl: improve non-blocking STDIN performance
+  
+  Using a select() call on supported platforms to check for data with a
+  given timeout
+  
+  Closes #17566
+files (1):
+  src/tool_cb_rea.c
+
+========
+commit f547bca4b6af8f46603ca680adda1c08d2ddc717
+date: 2025-06-26
+message:
+  DISTROS: update NixOS link
+files (1):
+  docs/DISTROS.md
+
+========
+commit 53c88435d88f7d3a590967cc243157533bb0bdb0
+date: 2025-06-26
+message:
+  build: split `.c` and `.h` file lists in tests
+  
+  It allows to pass `.h` files only where they are really needed, which is
+  `EXTRA_DIST` (or `*SOURCES`) for autotools.
+  
+  Also:
+  - rename variables to be shorter and consistent.
+  - drop references to non-local headers. We don't need to pass them as
+    dist sources.
+  - drop empty variables and references, after the above.
+  - server: add placeholder `UTIL_H`.
+  
+  Closes #17745
+files (15):
+  tests/client/CMakeLists.txt
+  tests/client/Makefile.am
+  tests/client/Makefile.inc
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+  tests/server/CMakeLists.txt
+  tests/server/Makefile.am
+  tests/server/Makefile.inc
+  tests/tunit/CMakeLists.txt
+  tests/tunit/Makefile.am
+  tests/tunit/Makefile.inc
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+  tests/unit/Makefile.inc
+
+========
+commit 73c548e1014962c1c58436df281c76ccb3426efa
+date: 2025-06-26
+message:
+  autotools: drop redundant `Makefile.inc` from `EXTRA_DIST` in src
+  
+  Closes #17747
+files (1):
+  src/Makefile.am
+
+========
+commit 1679802b3a8273455fd460600424820d81a2dc99
+date: 2025-06-26
+message:
+  tests: use %b64[] to base64 data in 2056, 2057
+  
+  Follow-up to 63011ac638d83a92294ed5682dbb91484b1ff8d3 #17721
+  
+  Closes #17748
+files (2):
+  tests/data/test2056
+  tests/data/test2057
+
+========
+commit f37d5f42f22eaefdd472454f049d5345aaec203f
+date: 2025-06-26
+message:
+  tests: fix `BUNDLE` variable references in `Makefile.am`
+  
+  Bug: https://github.com/curl/curl/pull/17750/files#diff-0c866a04cf144e1595f64820c652daaa923358d4de1b30ca8baf85c70ec12a2dR83
+  
+  Closes #17751
+files (4):
+  tests/client/Makefile.am
+  tests/server/Makefile.am
+  tests/tunit/Makefile.am
+  tests/unit/Makefile.am
+
+========
+commit 2a9dfe275d87c78ae8d8b70d88e37fa7c26376da
+date: 2025-06-26
+message:
+  http: fix build with cookies and HSTS disabled
+  
+  All arguments and local variables in `http_header_s` were unused when
+  both `CURL_DISABLE_COOKIES` and `CURL_DISABLE_HSTS` were defined.
+  
+  Closes https://github.com/curl/curl/pull/17753
+files (1):
+  lib/http.c
+
+========
+commit 7b0b03c057ed764f918fdda6012978a5518ba5df
+date: 2025-06-26
+message:
+  runtests: fix `LD_PRELOAD` detection for cmake-built curl binaries
+  
+  CMake builds by default don't include a triplet in the `curl -V` output,
+  but a CMake-specific OS string, which is usually capitalized or stylized,
+  e.g. "Linux", or "FreeBSD". Make the regexp expression case-insensitive
+  to handle this.
+  
+  Follow-up to 171b62375965fbf5f02e66f587a83043059ae41a #17653
+  
+  Closes #17756
+files (1):
+  tests/runtests.pl
+
+========
+commit cf8c0e9cbd756b6dc71f24821f59d2b9f1f80511
+date: 2025-06-26
+message:
+  curl-config: fix whitespace in usage text
+  
+  Closes #17758
+files (1):
+  curl-config.in
+
+========
+commit 86eb0542861e6bfabbde41b514bb889db2427333
+date: 2025-06-27
+message:
+  VULN-DISCLOSURE-POLICY: exclude not installed software
+  
+  Flaws in any script or compiled artifact which isn't installed by
+  default is not considered to be security vulnerabilities.
+  
+  Closes #17761
+  Reviewed-by: Daniel Stenberg <daniel@haxx.se>
+files (1):
+  docs/VULN-DISCLOSURE-POLICY.md
+
+========
+commit d4983ffc134addd20bea18987dec7c3b771e74a4
+date: 2025-06-27
+message:
+  bufq: change read/write signatures
+  
+  Change the signature of `bufq` functions from
+  
+  * `ssize_t Curl_bufq_*(..., CURLcode *err)` to
+  * `CURLcode Curl_bufq_*(..., size_t *pn)`
+  
+  This allows us to write slightly less code and avoids the ssize_t/size_t
+  conversions in many cases. Also, it gets the function in line with all
+  the other send/recv signatures.
+  
+  Added helper functions in `cfilters.h` for sending from/receving into
+  a bufq.
+  
+  Fuzzer now fails to build due to these changes and its testing of
+  the bufq API.
+  
+  Closes #17396
+files (15):
+  lib/bufq.c
+  lib/bufq.h
+  lib/cf-h2-proxy.c
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/http2.c
+  lib/mime.c
+  lib/request.c
+  lib/vquic/curl_msh3.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vtls/vtls.c
+  lib/ws.c
+  tests/unit/unit2601.c
+
+========
+commit 344ccb077c81d7ad1802dcab7b0116130697d8de
+date: 2025-06-27
+message:
+  tests/libtest: drop a checksrc exception
+  
+  Follow-up to a0a1df5af9b3f11125d1a995c01b7c04cfec54e4 #17414
+  
+  Closes #17762
+files (1):
+  tests/libtest/.checksrc
+
+========
+commit 3f36e1e502105deb513fadac02d60b13ac68b16f
+date: 2025-06-27
+message:
+  lib2082: drop `typedef struct`
+  
+  To not need the checksrc exception `disable TYPEDEFSTRUCT`.
+  
+  Follow-up to a517378de58358a85b7cfe9efecb56051268f629 #7477
+  
+  Closes #17763
+files (1):
+  tests/libtest/lib2082.c
+
+========
+commit 081e78b023b1fdd76f4a65a2305bc8a63bab1ba5
+date: 2025-06-27
+message:
+  lib: replace scache no-op macros with `#ifdef`
+  
+  To avoid warning/error in no-SSL, non-unity builds:
+  ```
+  lib/multi.c:273:5: error: code will never be executed [-Werror,-Wunreachable-code]
+  273 |     goto error;
+      |     ^~~~~~~~~~
+  ```
+  
+  Reported-by: Marcel Raad
+  Fixes #17754
+  Closes #17760
+files (2):
+  lib/multi.c
+  lib/vtls/vtls_scache.h
+
+========
+commit f9656445ba275efca02994808f1a89cf055e5e44
+date: 2025-06-27
+message:
+  checksrc: reduce exceptions, apply again to curlx
+  
+  - tests/libtest: move exception to `stub_gssapi.h`.
+  - tests/libtest: move remaining exception to `testtrace.c`.
+  - tests/server: drop obsolete exception.
+  - docs/examples: move `BANNEDFUNC` exceptions to local files (3 lines).
+  - docs/examples: move `ERRNOVAR` exception to `ephiperfifo.c`.
+  - docs/examples: drop `typedef struct` (8 files).
+  - lib/curlx: add `.checksrc` with banned funcs copied from lib.
+  - checksrc: ban `strncpy`, `strtok_r`, `strtoul` by default.
+    Drop local bans. Add exception for `strtoul` to `tests/server'.
+  - lib, src: sync banned funcs.
+  
+  Also:
+  - REUSE: drop `stunnel.pem`, it no longer exists.
+  - docs/examples: formatting.
+  - docs/examples: simplify some `sizeof()`s.
+  
+  Closes #17764
+files (27):
+  REUSE.toml
+  docs/examples/.checksrc
+  docs/examples/Makefile.am
+  docs/examples/crawler.c
+  docs/examples/ephiperfifo.c
+  docs/examples/evhiperfifo.c
+  docs/examples/ghiper.c
+  docs/examples/hiperfifo.c
+  docs/examples/http2-upload.c
+  docs/examples/multi-event.c
+  docs/examples/multi-uv.c
+  docs/examples/synctime.c
+  docs/examples/xmlstream.c
+  lib/.checksrc
+  lib/Makefile.am
+  lib/curlx/.checksrc
+  lib/vauth/.checksrc
+  lib/vquic/.checksrc
+  lib/vssh/.checksrc
+  lib/vtls/.checksrc
+  scripts/checksrc.pl
+  src/.checksrc
+  tests/libtest/.checksrc
+  tests/libtest/Makefile.am
+  tests/libtest/stub_gssapi.h
+  tests/libtest/testtrace.c
+  tests/server/.checksrc
+
+========
+commit d2a408587a1ab72e12049836f82f279464947f1f
+date: 2025-06-28
+message:
+  cmake: fix generator expression in docs/examples
+  
+  To pass the MSVC-specific macro to MSVC only.
+  
+  Closes #17767
+files (1):
+  docs/examples/CMakeLists.txt
+
+========
+commit 0b98f596c888584be5ce655c5ee39fe65e2c41e5
+date: 2025-06-29
+message:
+  firefox-db2pem: avoid use of eval in script
+  
+  This could potentially be exploited by manipulating nicknames in the
+  cert DB.
+  
+  Reported-by: behindtheblackwall on hackerone
+  Closes #17766
+files (1):
+  scripts/firefox-db2pem.sh
+
+========
+commit ff15eef2d6f27d495fec9a68cf39aace58f8d5b8
+date: 2025-06-29
+message:
+  VULN-DISCLOSURE-POLICY: all reports should be disclosed
+  
+  As a matter of policy.
+  
+  Closes #17778
+files (1):
+  docs/VULN-DISCLOSURE-POLICY.md
+
+========
+commit a3272c526c65188c6c62142839167d53048a3f7e
+date: 2025-06-29
+message:
+  GHA: make the spacecheck say line number for trailing space errors
+  
+  As it can be quite confusing and frustrating without it.
+  
+  Closes #17777
+files (1):
+  .github/scripts/spacecheck.pl
+
+========
+commit a487a4e4bddb301e44360c09a8167adc52c31e71
+date: 2025-06-29
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit 21ecc7e376e449685bd40ccd6b91564af7637402
+date: 2025-06-30
+message:
+  cf-socket: make socket data_pending a nop
+  
+  Eliminating the socket readability check in the socket connection
+  filters for the 'data_pending' callback. Improves performance of
+  handling of transfers, up to ~30%, depending on parallelism and response
+  size.
+  
+  Whatever `data_pending()` once was, its semantics are now:
+  "Is there anything buffered in the connection filters that needs
+   receive?"
+  Any checks of the socket's readability are done via `multi_wait()`
+  and friends.
+  
+  Fix the one place in HTTP/1 proxy code that checked `data_pending()` and
+  did an early return if false. Remove that check and actually try to
+  receive data every time.
+  
+  Closes #17785
+files (5):
+  lib/cf-h1-proxy.c
+  lib/cf-socket.c
+  lib/vquic/curl_ngtcp2.c
+  tests/http/scorecard.py
+  tests/http/testenv/curl.py
+
+========
+commit a29133e909bde28da6bf43060b7eeb245936d8f4
+date: 2025-06-30
+message:
+  multi: remove careful bounds check as coverity says it is not needed
+  
+  And we all hope that future code changes will not make it necessary
+  again or this will all be blamed on you, coverity!
+  
+  Closes #17784
+files (1):
+  lib/multi.c
+
+========
+commit d553f7e9f0d86defbb87a23abf1d2bc6e8e7dd5b
+date: 2025-06-30
+message:
+  docs/CONTRIBUTE: fix broken link
+  
+  Add the missing "docs" directory in the link.
+  
+  Closes #17780
+files (1):
+  docs/CONTRIBUTE.md
+
+========
+commit a3787f98ac4cf79c9c183fa5e933db6e5a27f99f
+date: 2025-06-30
+message:
+  lib: drop two interim macros in favor of native libcurl API calls
+  
+  Drop `strcasecompare` and `strncasecompare` in favor of libcurl API
+  calls `curl_strequal` and `curl_strnequal` respectively.
+  
+  Also drop unnecessary `strcase.h` includes. Include `curl/curl.h`
+  instead where it wasn't included before.
+  
+  Closes #17772
+files (54):
+  lib/altsvc.c
+  lib/conncache.c
+  lib/connect.c
+  lib/content_encoding.c
+  lib/cookie.c
+  lib/cshutdn.c
+  lib/curl_trc.c
+  lib/curlx/strparse.c
+  lib/dict.c
+  lib/dynhds.c
+  lib/easygetopt.c
+  lib/formdata.c
+  lib/ftp.c
+  lib/headers.c
+  lib/hostip.c
+  lib/hsts.c
+  lib/http.c
+  lib/http2.c
+  lib/http_proxy.c
+  lib/if2ip.c
+  lib/imap.c
+  lib/krb5.c
+  lib/ldap.c
+  lib/mime.c
+  lib/netrc.c
+  lib/noproxy.c
+  lib/parsedate.c
+  lib/pop3.c
+  lib/setopt.c
+  lib/smtp.c
+  lib/strcase.h
+  lib/strequal.c
+  lib/telnet.c
+  lib/transfer.c
+  lib/url.c
+  lib/urlapi.c
+  lib/vauth/digest.c
+  lib/vauth/digest_sspi.c
+  lib/vauth/vauth.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vssh/libssh.c
+  lib/vssh/libssh2.c
+  lib/vtls/cipher_suite.c
+  lib/vtls/gtls.c
+  lib/vtls/hostcheck.c
+  lib/vtls/mbedtls.c
+  lib/vtls/openssl.c
+  lib/vtls/schannel.c
+  [... 4 more files]
+
+========
+commit 48d3407d7c14a423320ffd9031ba50f2140305a7
+date: 2025-06-30
+message:
+  GHA: fix zizmor 1.10.0 warnings, update names
+  
+  Job `name:` now mandatory in zizmor.
+  
+  Also:
+  - enclose `name:` values in single-quotes, for uniformity.
+  - drop `name: checkout` where set, for uniformity.
+  - dist: also install with cmake.
+  - dist: replace `make` with `cmake --build` for cmake.
+    (to make this make-tool agnostic)
+  - appveyor-status: double-quote shell arguments.
+  - tweak existing names to be shorter, to sync terms and style across
+    jobs and steps.
+  
+  Ref: https://github.com/zizmorcore/zizmor/releases/tag/v1.10.0
+  
+  Closes #17773
+files (15):
+  .github/workflows/appveyor-status.yml
+  .github/workflows/checkdocs.yml
+  .github/workflows/checksrc.yml
+  .github/workflows/configure-vs-cmake.yml
+  .github/workflows/curl-for-win.yml
+  .github/workflows/distcheck.yml
+  .github/workflows/fuzz.yml
+  .github/workflows/hacktoberfest-accepted.yml
+  .github/workflows/http3-linux.yml
+  .github/workflows/label.yml
+  .github/workflows/linux-old.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+  .github/workflows/windows.yml
+
+========
+commit c9bb9cd165c1b25c2fe005befdcfe479fc9b68e1
+date: 2025-06-30
+message:
+  unit tests: extract "private" prototypes at build time
+  
+  In order to do unit tests for private functions, functions that are
+  marked UNITTEST but without a global scope in the library, functions
+  that do not have prototypes in their corresponding header file, unit
+  tests previously brought their own private prototype *copy* into the
+  unit test.
+  
+  This was error-prone when the internal function changes but the change
+  might be missed in the unit test which then uses an outdated prototype
+  copy for testing.
+  
+  This change removes the private prototypes from unit tests and instead
+  introduces a C file parser that parses the specific C files and extracts
+  the necessary unit test prototypes into a generated header file for unit
+  tests to use. This geneated lib/unitprotos.h header is then included by
+  unit tests that need private prototypes.
+  
+  Assisted-by: Viktor Szakats
+  Closes #17750
+files (10):
+  lib/.gitignore
+  lib/CMakeLists.txt
+  lib/Makefile.am
+  scripts/Makefile.am
+  scripts/extract-unit-protos
+  tests/unit/CMakeLists.txt
+  tests/unit/unit1300.c
+  tests/unit/unit1395.c
+  tests/unit/unit3212.c
+  tests/unit/unit3213.c
+
+========
+commit 73840836a51c443e6b5d385014ce1c8f5be3e02b
+date: 2025-06-30
+message:
+  tests: move GSS-API dynamic stub into debug-mode libcurl
+  
+  Replace the `libstubgss.so`-based overload solution with one built into
+  libcurl at compile-time.
+  
+  The previous, `LD_PRELOAD`-based, solution was non-portable, allowlisted
+  for Linux, BSD and Solaris. It also required non-debug builds, which
+  turned out to be an accidental condition:
+  7d342c723c5ae8e9312210936287810741f40bc5. It also required a curl tool
+  built against a shared libcurl. Detecting this condition wasn't always
+  accurate, e.g. with certain cmake configurations.
+  
+  The overload solution also didn't work on macOS, though it theoretically
+  should have:
+  - #17653
+  - #2394
+  
+  Experiments on making the overload solution work in more envs:
+  - #17759
+    That revealed that it also did not work on NetBSD, in CI.
+  
+  The replacement solution is overloading the necessary GSS-API functions
+  for test 2056 and 2057 at compile time. It requires a debug-enabled curl
+  build (due to its insecure nature).
+  
+  This makes these tests run on all platforms. Including most GSS jobs in
+  CI, that are running tests. (the exception is old-linux, non-debug jobs,
+  where it felt overkill to enable debug for this.)
+  
+  The refactored GSS stub code needs to overload less than before because
+  it's free to use the official GSS API. (This didn't work with
+  the overload solution on Alpine for example). It can also use libcurl
+  functions, allowing to replace `snprintf()` with `msnprintf()`.
+  
+  OS/400 is also overloading GSS API functions. I haven't tested how this
+  works after this PR. In theory it should, because this PR doesn't rely
+  on preprocessor overrides.
+  
+  Note that for future GSS tests, it may be necessary to stub these GSS
+  API functions: `gss_inquire_context()`, `gss_unwrap()`, `gss_wrap()`.
+  They are on codepaths not (yet) touched by tests.
+  
+  Also:
+  - stub-gss: check for token buffer overrun.
+  - stub-gss: replace size macros with `sizeof()`.
+  - GHA: enable debug for some jobs with GSS.
+  - GHA/linux: ignore results for 2056 and 2057 in the valgrind job.
+    They leak the same way as seen with 2077 and 2078.
+    Ref: 7020ba797961d38c3bf24539f9bb407e0586274d #17462
+    Ref: 146759716cbacfd453b9fb13d1096f0595424a6c #14430
+  - GHA/linux: fix to ignore `gss_import_name()` leaks in valgrind builds.
+    only.
+  - lib/vauth/krb5_gssapi: reduce variable scope.
+  - lib/vauth/spnego_gssapi: reduce variable scope.
+  - tests/libtest: drop code and build logic dealing with `libstubgss`.
+  - runtests:
+    - drop `ld_preload` feature.
+    - drop special handling of `LD_PRELOAD` env in tests.
+    - drop logic dealing with shared curl tool detection.
+    - drop `LD_PRELOAD` envs from tests.
+  
+  Follow-up to 56d949d31ad182a22bd3bad25b1a902b635d549d #1687
+  
+  Closes #17752
+files (19):
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  docs/tests/FILEFORMAT.md
+  lib/curl_gssapi.c
+  lib/curl_gssapi.h
+  lib/krb5.c
+  lib/socks_gssapi.c
+  lib/vauth/krb5_gssapi.c
+  lib/vauth/spnego_gssapi.c
+  tests/data/test2056
+  tests/data/test2057
+  tests/globalconfig.pm
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/Makefile.inc
+  tests/libtest/stub_gssapi.c
+  tests/libtest/stub_gssapi.h
+  tests/runner.pm
+  tests/runtests.pl
+
+========
+commit b2ca61a0acc9c0b68d67c536c8df40b4fbccaa93
+date: 2025-07-01
+message:
+  curlinfo: provide the 'digest' feature
+  
+  ... since the tests check for the feature using this name, we
+  accidentally had lots tests not run because this provided the
+  `digest-auth` feature that was not checked for.
+  
+  Closes #17786
+files (2):
+  docs/tests/FILEFORMAT.md
+  src/curlinfo.c
+
+========
+commit 31a7905ce18496bfbe0b1e5d1e6d50a4b09ce63b
+date: 2025-07-01
+message:
+  easygetopt: fix curl logo in header comment
+  
+  Closes #17793
+files (1):
+  lib/easygetopt.c
+
+========
+commit 412a370ab65e5debcd2ac3f6d5873c03bc90cebf
+date: 2025-07-01
+message:
+  Dockerfile: update debian:bookworm-slim Docker digest to 6ac2c08
+  
+  Closes #17788
+files (1):
+  Dockerfile
+
+========
+commit dc28bb86c1e466c667ce220fd2e51355cd8bae8d
+date: 2025-07-01
+message:
+  appveyor: drop VS2008 CI job, move OpenSSL 1.0.2 to VS2010
+  
+  It became flaky today, possible due to an upstream issue. Drop this CI job
+  also because VS2008 is going to be deprecated soon.
+  
+  Example:
+  ```
+  1>------ Build started: Project: curlu, Configuration: Debug Win32 ------
+  1>Compiling...
+  1>Project : error PRJ0003 : Error spawning 'cl.exe'.
+  1>Build log was saved at "file://c:\projects\curl\_bld\lib\curlu.dir\Debug\BuildLog.htm"
+  1>curlu - 1 error(s), 0 warning(s)
+  [...]
+  8>Linking...
+  8>LINK : fatal error LNK1104: cannot open file '..\..\lib\Debug\curlu-d.lib'
+  8>Build log was saved at "file://c:\projects\curl\_bld\tests\unit\units.dir\Debug\BuildLog.htm"
+  8>Test units - 1 error(s), 0 warning(s)
+  [...]
+  ========== Build: 7 succeeded, 2 failed, 5 up-to-date, 0 skipped ==========
+  [...]
+  Command exited with code 1
+  ```
+  
+  Other times with no visible error all:
+  ```
+  ========== Build: 9 succeeded, 0 failed, 5 up-to-date, 0 skipped ==========
+  [...]
+  Command exited with code 1
+  ```
+  Ref: https://ci.appveyor.com/project/curlorg/curl/builds/52330703/job/ooqxq0b8ftbsv640#L413
+  
+  Follow-up to 8c9a9b87c20fd9184e0a6c7b5e2c42d727f0db62 #17725
+  Follow-up to 63e513b106113db0b1b68bab347b80cb4cef4e65 #17380
+  
+  Closes #17798
+files (2):
+  appveyor.sh
+  appveyor.yml
+
+========
+commit 10432ffb6a9dbc07b688eeb3a0e09236685b6da8
+date: 2025-07-01
+message:
+  VULN-DISCLOSURE-POLICY.md: fix typos
+  
+  Closes #17796
+files (1):
+  docs/VULN-DISCLOSURE-POLICY.md
+
+========
+commit 84ac0c2cb4feb4685ccd70c00a2a06a94437ad25
+date: 2025-07-01
+message:
+  docs: fix two typos
+  
+  Closes #17795
+files (2):
+  docs/BUGS.md
+  docs/INFRASTRUCTURE.md
+
+========
+commit dc263e15e1ce797f14f11a0583372f7215b54fb6
+date: 2025-07-01
+message:
+  VULN-DISCLOSURE-POLICY: minor language polish
+  
+  Closes #17799
+files (1):
+  docs/VULN-DISCLOSURE-POLICY.md
+
+========
+commit cd9d791651b54778a4308fd4bad7da2fda11059e
+date: 2025-07-02
+message:
+  CURLSHOPT_SHARE.md: mention multi-threading requires callbacks
+  
+  - Explain that if data is shared in multiple threads then the user must
+    set mutex callbacks.
+  
+  Reported-by: afengsoft@users.noreply.github.com
+  
+  Fixes https://github.com/curl/curl/issues/17774
+  Closes https://github.com/curl/curl/pull/17782
+files (1):
+  docs/libcurl/opts/CURLSHOPT_SHARE.md
+
+========
+commit ab667c73a4b3f755779fb2facec3e593b8154988
+date: 2025-07-03
+message:
+  CI: skip CI builds that just touch Dockerfile
+  
+  This file sees regular updates but isn't used by any CI build.
+files (10):
+  .github/workflows/checksrc.yml
+  .github/workflows/curl-for-win.yml
+  .github/workflows/fuzz.yml
+  .github/workflows/http3-linux.yml
+  .github/workflows/linux-old.yml
+  .github/workflows/linux.yml
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+  .github/workflows/windows.yml
+  appveyor.yml
+
+========
+commit 24c91d999ed151488dfee2110d1b36f79439f684
+date: 2025-07-03
+message:
+  cmake/FindGSS: fix processing C header path options
+  
+  When processing `--cflags` received from `krb5-config` for `gssapi`:
+  
+  - fix to not break on multiple `-I` options. Before this patch only
+    the first `-I` option was processed as a header directory, subsequent
+    ones ended up in C flags as a raw directory, without the `-I` arg.
+    Follow-up to 558814e16d84aa202c5ccc0c8108a9d728e77a58
+  
+  - fix to not duplicate C flags.
+    Regression from 146759716cbacfd453b9fb13d1096f0595424a6c #14430
+  
+  - drop local variable `_val` by re-using `_flag`.
+  
+  - tidy up comments.
+  
+  Ref: https://github.com/curl/curl/issues/17802#issuecomment-3029455984
+  
+  Closes #17805
+files (1):
+  CMake/FindGSS.cmake
+
+========
+commit a88907fd96c946d17867a491b4cf7c72a1982be4
+date: 2025-07-03
+message:
+  cmake/FindGSS: initialize result variables
+  
+  Also rename `_GSS*` local variables to `_gss*` to please `clang-lint`,
+  which emitted new warnings after adding the initializations.
+  
+  Ref: https://github.com/curl/curl/issues/17802#issuecomment-3029455984
+  
+  Closes #17806
+files (1):
+  CMake/FindGSS.cmake
+
+========
+commit 7ad985cad58f8d4746e2a6042b9472b97f22f737
+date: 2025-07-03
+message:
+  tests/unit: hook up unitprotos to the `units-clang-tidy` target
+  
+  To make `ninja units-clang-tidy` target work without manually building
+  core components first.
+  
+  Also rename the clang-tidy test target generator macro to align its name
+  with the built-in `add_custom_target()` function.
+  
+  Follow-up to c9bb9cd165c1b25c2fe005befdcfe479fc9b68e1 #17750
+  
+  Closes #17810
+files (6):
+  CMake/Macros.cmake
+  tests/client/CMakeLists.txt
+  tests/libtest/CMakeLists.txt
+  tests/server/CMakeLists.txt
+  tests/tunit/CMakeLists.txt
+  tests/unit/CMakeLists.txt
+
+========
+commit 5fb10b54768c5c13043b62e6d6873786a34eb9db
+date: 2025-07-04
+message:
+  tool1621: drop unused internal libcurl headers
+  
+  Closes #17811
+files (1):
+  tests/tunit/tool1621.c
+
+========
+commit b2c9e5ea10b6029b9330207b5655c894e0bae9e2
+date: 2025-07-04
+message:
+  cmake: gather options recursively in `curl_add_clang_tidy_test_target`
+  
+  Also look into `INTERFACE_INCLUDE_DIRECTORIES` target properties
+  for include directories.
+  
+  Ref: #16973
+  
+  Closes #17812
+files (1):
+  CMake/Macros.cmake
+
+========
+commit 42fdc65a989d9e57c418eb56770ab8e31736d56a
+date: 2025-07-04
+message:
+  cmake: fix `curl_add_clang_tidy_test_target` when no `-D` option
+  
+  Fix `curl_add_clang_tidy_test_target` generating an invalid option for
+  `clang-tidy` if the tested target has no custom macro definition.
+  
+  Current build doesn't hit this case, but a pending PR does.
+  
+  Fixing:
+  ```
+  [...] -Ilib -Itests/client -DCURL_HIDDEN_SYMBOLS -DHAVE_CONFIG_H -D_definitions_t-NOTFOUND
+  ```
+  error: ISO C99 requires whitespace after the macro name [clang-diagnostic-c99-extensions,-warnings-as-errors]
+  
+  Cherry-picked from #17768
+  Closes #17813
+files (1):
+  CMake/Macros.cmake
+
+========
+commit e022da0e8301b0bcc905cd2ca09879ca860e0332
+date: 2025-07-04
+message:
+  openssl: fix pkcs11 provider available check
+  
+  Commit f2ce6c46 among other things added the use of own library context
+  instead of the default context. Default context has access to OpenSSL
+  configuration file, own context doesn't have it.
+  Therefore if a pkcs11 provider is loaded via config file, the function
+  OSSL_PROVIDER_available() incorrectly detects the provider as
+  unavailable.
+  
+  Fix this by loading the OpenSSL config to the library context according
+  to OpenSSL documentation:
+  "OSSL_LIB_CTX_load_config() loads a configuration file using the given
+  ctx. This can be used to associate a library context with providers that
+  are loaded from a configuration."
+  
+  Moreover use the provider_loaded flag instead of provider pointer to
+  determine if a provider is available, as the latter is not set when the
+  provider is loaded from a configuration.
+  
+  Closes #17804
+files (1):
+  lib/vtls/openssl.c
+
+========
+commit bed49a0462bee907413a01edd3e12e59b4687d24
+date: 2025-07-04
+message:
+  test1499: verify two chunked responses on reused connection
+  
+  It triggered a memory leak back in 7.88.1
+  
+  Closes #17815
+files (2):
+  tests/data/Makefile.am
+  tests/data/test1499
+
+========
+commit d9c2d4bc10ef721f87001fff3e690539c86aeec9
+date: 2025-07-04
+message:
+  docs: warn about lifetime in CURLOPT_CLOSESOCKET*
+  
+  Callback and data set via CURLOPT_CLOSESOCKETFUNCTION and
+  CURLOPT_CLOSESOCKETDATA may get used after the easy handle has been
+  cleaned up. Inform about that.
+  
+  Closes #17816
+files (2):
+  docs/libcurl/opts/CURLOPT_CLOSESOCKETDATA.md
+  docs/libcurl/opts/CURLOPT_CLOSESOCKETFUNCTION.md
+
+========
+commit 7e2bdd86624e7fbfeb1ff9af91c2b5ba60855fa8
+date: 2025-07-04
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit 5af2457848357141b3b3c67f7a45a4964ec25233
+date: 2025-07-04
+message:
+  lib: fix unused parameter/function compiler warnings
+  
+  - hostip: fix unused variable with `CURL_DISABLE_SHUFFLE_DNS`
+    ```
+    lib/hostip.c: In function 'Curl_dnscache_mk_entry':
+    lib/hostip.c:490:42: warning: unused parameter 'data' [-Wunused-parameter]
+      490 | Curl_dnscache_mk_entry(struct Curl_easy *data,
+          |                        ~~~~~~~~~~~~~~~~~~^~~~
+    ```
+  
+  - setopt: fix unused function with `CURL_DISABLE_HTTP`
+    ```
+    lib/setopt.c:214:17: warning: 'httpauth' defined but not used [-Wunused-function]
+      214 | static CURLcode httpauth(struct Curl_easy *data, bool proxy,
+          |                 ^~~~~~~~
+    ```
+  
+  - url: fix unused function with `CURL_DISABLE_NETRC`
+    ```
+    lib/url.c:2760:13: warning: 'str_has_ctrl' defined but not used [-Wunused-function]
+     2760 | static bool str_has_ctrl(const char *input)
+          |             ^~~~~~~~~~~~
+    ```
+  
+  Seen with a minimal curl-for-win build:
+  ```
+  CW_CONFIG=dev-x64-zero-osnotls-osnoidn-nohttp-nocurltool-linux-unity
+  ```
+  
+  Closes #17818
+files (3):
+  lib/hostip.c
+  lib/setopt.c
+  lib/url.c
+
+========
+commit e54c80b397d9396dc4b260935efce7f8d2c47b99
+date: 2025-07-04
+message:
+  cmake: `curl_add_clang_tidy_test_target` tidy-ups
+  
+  - simplify gathering header directories and compiler definitions
+    recursively.
+  
+  - handle the case when the cmake directory object doesn't define header
+    directories or compiler definitions.
+  
+  - honor more corners cases:
+    - `INTERFACE_INCLUDE_DIRECTORIES` of the initial target.
+    - handle no header directory for initial target.
+  
+  - de-duplicate header directories and compiler redefinitions to mimic
+    CMake.
+  
+  - drop unnecessary `unset()`s.
+  
+  Note that the order of header directories remains different compared to
+  how CMake passes them to the compiler when building tests. The order is
+  already different in the test target `INCLUDE_DIRECTORIES` property,
+  preventing to reproduce the exact CMake order. The distinction between
+  `-I` and `-isystem` is also missing from target properties.
+  
+  Cherry-picked from #17768
+  
+  Closes #17814
+files (1):
+  CMake/Macros.cmake
+
+========
+commit a1449aa704145db8c898780af24eb1a274b2cf37
+date: 2025-07-05
+message:
+  os400: upgrade ILE/RPG bindings with latest definitions.
+  
+  Closes #17822
+files (1):
+  packages/OS400/curl.inc.in
+
+========
+commit 9b61f811491e51eb470143efec4813ee72055f53
+date: 2025-07-05
+message:
+  tests/http/requirements: remove multipart
+  
+  This is not actually used.
+  
+  Reported-by: defnull
+  URL: https://chaos.social/@defnull/114801392456999379
+  
+  Closes #17825
+files (1):
+  tests/http/requirements.txt
+
+========
+commit beb64e6f3fd690e56b110fc75534239187cab245
+date: 2025-07-06
+message:
+  tests: make all names < 75 characters long
+  
+  - no need to make them long and complicated
+  - increases the chances of them looking better in terminal outputs
+  
+  Closes #17824
+files (48):
+  tests/data/test1006
+  tests/data/test1114
+  tests/data/test1181
+  tests/data/test1248
+  tests/data/test1249
+  tests/data/test1250
+  tests/data/test1251
+  tests/data/test1252
+  tests/data/test1253
+  tests/data/test1255
+  tests/data/test1256
+  tests/data/test1257
+  tests/data/test1404
+  tests/data/test1527
+  tests/data/test1557
+  tests/data/test1958
+  tests/data/test1964
+  tests/data/test2003
+  tests/data/test2004
+  tests/data/test2050
+  tests/data/test2052
+  tests/data/test2055
+  tests/data/test2058
+  tests/data/test2059
+  tests/data/test2060
+  tests/data/test2065
+  tests/data/test2066
+  tests/data/test2068
+  tests/data/test2069
+  tests/data/test234
+  tests/data/test3000
+  tests/data/test3001
+  tests/data/test3002
+  tests/data/test3003
+  tests/data/test3004
+  tests/data/test3005
+  tests/data/test3023
+  tests/data/test3024
+  tests/data/test576
+  tests/data/test741
+  tests/data/test849
+  tests/data/test893
+  tests/data/test954
+  tests/data/test957
+  tests/data/test958
+  tests/data/test961
+  tests/data/test963
+  tests/data/test964
+
+========
+commit ed3a482cd1f22ee19afeededa86e86fc23655af7
+date: 2025-07-06
+message:
+  memdebug.h: fix whitespace/indentation
+  
+  Cherry-picked from #17827
+files (1):
+  lib/memdebug.h
+
+========
+commit 822e47cdceb3fae0c1ca2857a75c112709488631
+date: 2025-07-06
+message:
+  memdebug.h: #undef `fclose` before defining it
+  
+  Just in case, and to match the pattern used for similar redefines.
+  
+  Cherry-picked from #17827
+files (1):
+  lib/memdebug.h
+
+========
+commit cbf261e2de9f349c5b1ef0a8dc980988558455c5
+date: 2025-07-06
+message:
+  rustls: apply memory function overrides, fixing an ECH buffer free
+  
+  Fixing:
+  
+  - a raw `free()` in ECH code that's malloced in lib code, causing
+    an invalid free, also reported by valgrind (in non-unity builds).
+  
+    And in unity builds adjusted to behave like non-unity via #17827:
+    Ref: https://github.com/curl/curl/actions/runs/16093372427/job/45421778472?pr=17827#step:39:3321
+  
+  - a local pair of `malloc()`/`free()` to use curl's memory allocators,
+    and participate in memory tracking when enabled.
+  
+  Cherry-picked from #17827
+  Closes #17830
+files (1):
+  lib/vtls/rustls.c
+
+========
+commit 9e17d281bfb1ebb1cb2511035f08b732e1e2d2ba
+date: 2025-07-06
+message:
+  curl_memory.h: fix to undefine `accept4`
+  
+  Follow-up to 3d02872be7cfe6dcdef4b02321b47af19e1ce268 #16979
+  Cherry-picked from #17827
+  Closes #17831
+files (1):
+  lib/curl_memory.h
+
+========
+commit 26f3ee25a486b4c1a868c10fb628ef06bec5be59
+date: 2025-07-06
+message:
+  ws: drop redundant `CURL_EXTERN` from function definitions
+  
+  Cherry-picked from #17827
+  Closes #17832
+files (1):
+  lib/ws.c
+
+========
+commit 05263820e526edd81bc681cc499981aadfc8934e
+date: 2025-07-06
+message:
+  memdebug.h: eliminate global macro `CURL_MT_LOGFNAME_BUFSIZE`
+  
+  It had a single use in `src/tool_main.c`. Replace with a literal and
+  `sizeof()`s.
+  
+  Follow-up to aaab5fa299e13c0c3abba929cb187a8ec3b006f9
+  Cherry-picked from #17827
+  Closes #17833
+files (2):
+  lib/memdebug.h
+  src/tool_main.c
+
+========
+commit 81693c77bec126fc820d34eab55012d828466c4e
+date: 2025-07-06
+message:
+  unit3214: verify struct sizes
+  
+  This test makes sure that a number of internal and public structs are
+  within their maximum allowed size limits.
+  
+  The public structs can only grow in controlled ways, while the internal
+  ones may be allowed to grow if deemed right.
+  
+  The idea here is to control, to know and make sure all important struct
+  growth is intentional.
+  
+  Closes #17823
+files (4):
+  tests/data/Makefile.am
+  tests/data/test3214
+  tests/unit/Makefile.inc
+  tests/unit/unit3214.c
+
+========
+commit 2db8ae480fdcae7f005bf847fbbf837821c8184c
+date: 2025-07-06
+message:
+  quic: implement CURLINFO_TLS_SSL_PTR
+  
+  Replace the old Curl_ssl_get_internals() with a new connection filter
+  query to retrieve the information. Implement that filter query for TCP
+  and QUIC TLS filter types.
+  
+  Add tests in client tls_session_reuse to use the info option and check
+  that pointers are returned.
+  
+  Reported-by: Larry Campbell
+  Fixes #17801
+  Closes #17809
+files (13):
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/getinfo.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vquic/curl_quiche.h
+  lib/vquic/vquic-tls.c
+  lib/vquic/vquic-tls.h
+  lib/vtls/vtls.c
+  lib/vtls/vtls.h
+  src/tool_operate.c
+  tests/client/tls_session_reuse.c
+
+========
+commit c97a8f07d5612396c6bba6b1eedf3093274f9a6b
+date: 2025-07-06
+message:
+  GHA/curl-for-win: enable unity batches to improve build perf
+  
+  Job                 | Before |  After |
+  :------------------ | -----: | -----: |
+  Linux gcc glibc     |  4m44s |  4m13s |
+  Linux llvm MUSL     |  4m17s |  4m00s |
+  macOS clang         |  1m59s |  1m54s |
+  Windows llvm        |  3m56s |  3m18s |
+  Windows gcc ... x86 |  3m26s |  3m11s |
+  
+  Before: https://github.com/curl/curl/actions/runs/16101989848
+  After: https://github.com/curl/curl/actions/runs/16102353747?pr=17836
+  
+  Closes #17836
+files (1):
+  .github/workflows/curl-for-win.yml
+
+========
+commit 4ccf3a31f596b1055d9f128e45d0a647d59b6f53
+date: 2025-07-07
+message:
+  ngtcp2: fix coverity warning about result handling
+  
+  Closes #17783
+files (9):
+  lib/cf-h2-proxy.c
+  lib/easy.c
+  lib/http.c
+  lib/multi.c
+  lib/url.c
+  lib/url.h
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+
+========
+commit 51f933801eb24a99e347c2833f2bd00928bf5dbd
+date: 2025-07-07
+message:
+  scorecard: flame graphs and documentation
+  
+  Add `--flame` option to scorecard.py for generating flame graphs.
+  Add documentation in docs/internal/SCORECARD.md on how to use this.
+  
+  Closes #17792
+files (5):
+  .github/scripts/spellcheck.words
+  docs/Makefile.am
+  docs/internals/SCORECARD.md
+  tests/http/scorecard.py
+  tests/http/testenv/curl.py
+
+========
+commit 790153c927c577dad673f0b2a41ea02c6d88a081
+date: 2025-07-07
+message:
+  docs,tests: fix english grammar "allow to" -> "allow <something> to"
+  
+  This was spotted by Debian's lintian tool. It adds an informational
+  warning at every run, so my OCD was kicking in and I had to fix it :-)
+  
+  Closes #17787
+files (20):
+  docs/libcurl/opts/CURLOPT_QUICK_EXIT.md
+  docs/tests/HTTP.md
+  tests/data/test1933
+  tests/data/test1934
+  tests/data/test1935
+  tests/data/test1936
+  tests/data/test1937
+  tests/data/test1938
+  tests/data/test1955
+  tests/data/test1956
+  tests/data/test1957
+  tests/data/test1958
+  tests/data/test1959
+  tests/data/test1964
+  tests/data/test1970
+  tests/data/test1971
+  tests/data/test1972
+  tests/data/test1973
+  tests/data/test1974
+  tests/data/test1975
+
+========
+commit 22bd59fb7fa8de97f25c2557c9135b13a919adf4
+date: 2025-07-07
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit f048546c8787f2f415d7072e32a6eef03282342b
+date: 2025-07-07
+message:
+  libssh2: remove use of 'initialised' for cleanup
+  
+  It could previously cause a memory-leak when the cleanup was not
+  performed because it was not set.
+  
+  Reported-by: albrechtd on github
+  Fixes #17819
+  Closes #17837
+files (2):
+  lib/vssh/libssh2.c
+  lib/vssh/ssh.h
+
+========
+commit 91e8be7fc2215784e2e61379ad5ecee4812d3614
+date: 2025-07-07
+message:
+  GHA: bump OpenSSL to 3.5.1
+  
+  Closes #17841
+files (2):
+  .github/workflows/http3-linux.yml
+  .github/workflows/linux.yml
+
+========
+commit 7d73c712f00cb8d3f12eb3e040ebcc64bc4747b9
+date: 2025-07-07
+message:
+  curl.h: make CURL_IPRESOLVE_* symbols defined as longs
+  
+  ... as `curl_easy_setopt()` expects them to be.
+  
+  Also remove some casting workarounds.
+  
+  Closes #17790
+files (4):
+  docs/examples/ipv6.c
+  docs/libcurl/opts/CURLOPT_IPRESOLVE.md
+  include/curl/curl.h
+  tests/unit/unit2600.c
+
+========
+commit 7ae44fa9b9742ea37af7bd183b08abda4577ee41
+date: 2025-07-07
+message:
+  GHA: update cygwin/cygwin-install-action version number to v6
+  
+  Existing hash received a release tag.
+  
+  Follow-up to 4c20eb71083268c20f1018145e0de1dff18d5878 #17118
+  Closes #17844
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit ef2ccf862f8fbfe5cb86cb716aead57694a95ef5
+date: 2025-07-07
+message:
+  memory: stop overriding unused `wcsdup()`/`_wcsdup()` system functions
+  
+  Also ban them via `checksrc`.
+  
+  The code continues to use `_tcsdup()`.
+  
+  Assisted-by: Daniel Stenberg
+  
+  Closes #17840
+files (3):
+  lib/curl_memory.h
+  lib/memdebug.h
+  scripts/checksrc.pl
+
+========
+commit b5c531b09e66e9dcd41bb1b91c9738b939506efa
+date: 2025-07-07
+message:
+  renovate.json: fix patterns for OpenSSL, QuicTLS and generic
+  
+  Follow-up to 17a669426f
+  
+  Closes #17842
+files (1):
+  renovate.json
+
+========
+commit 172ca3bba9b6a6518ad1f4f1c6f0476cff20e2a5
+date: 2025-07-07
+message:
+  memory: tidy up `_tcsdup()` override
+  
+  Follow-up to ef2ccf862f8fbfe5cb86cb716aead57694a95ef5 #17840
+  Closes #17845
+files (2):
+  lib/curl_memory.h
+  lib/memdebug.h
+
+========
+commit 067bc8ee2df214788b2d8fc10d24a808896abe0d
+date: 2025-07-07
+message:
+  GHA/linux: fix output in download-decompress commands
+  
+  Regression from 17a669426f36b467dfd945b4b35f6211598b7977 #17537
+  
+  Closes #17848
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit 9ff21271059969ddf1f481128b67bc35135a83ec
+date: 2025-07-07
+message:
+  CI: sync curl download command-line options
+  
+  - circleci: pipe to tar.
+  - use long options uniformly.
+  - sync option order.
+  - set timeout where missing.
+  - set retry where missing.
+  - set `--retry-connrefused` where missing.
+  - set `--disable` where missing.
+  - lower 999s timeouts to 120s.
+  
+  Closes #17851
+files (4):
+  .circleci/config.yml
+  .github/workflows/linux.yml
+  .github/workflows/non-native.yml
+  .github/workflows/windows.yml
+
+========
+commit 3aecfa927c3de1ba8c2925ec9a3fccb878b3ad3a
+date: 2025-07-07
+message:
+  GHA/curl-for-win: reduce job timeout to 10m, apply to Windows jobs
+  
+  The timeout was missing from two Windows jobs, making them linger for
+  a long time due to a command waiting forever.
+  
+  As seen today with/after `apt update`:
+  https://github.com/curl/curl/actions/runs/16121485403/job/45488122962?pr=17846
+  
+  Closes #17852
+files (1):
+  .github/workflows/curl-for-win.yml
+
+========
+commit 27b8377220db02199118403d4bd8773286bc0aee
+date: 2025-07-07
+message:
+  GHA/distcheck: add missing timeout, reduce existing
+  
+  Also hung around an `apt update`:
+  https://github.com/curl/curl/actions/runs/16121486815/job/45488127176?pr=17847
+  
+  Closes #17853
+files (1):
+  .github/workflows/distcheck.yml
+
+========
+commit 6959853e03bd762548dab94bddf53e565e0fb334
+date: 2025-07-07
+message:
+  GHA: update dependency Mbed-TLS/mbedtls to v3.6.4
+  
+  Closes #17846
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit dc966098cf21cd1ed9d510600d278b8c861a737d
+date: 2025-07-07
+message:
+  GHA: update dependency awslabs/aws-lc to v1.55.0
+  
+  Closes #17847
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit 131cdf62b64c6695f4837376d3c7f12c54c26427
+date: 2025-07-07
+message:
+  GHA: update dependency nghttp2/nghttp2 to v1.66.0
+  
+  Closes #17850
+files (1):
+  .github/workflows/http3-linux.yml
+
+========
+commit 4188db5db93448b5ab0e5adb7f9a9a6e4bb5626e
+date: 2025-07-07
+message:
+  GHA: update dependency cloudflare/quiche to v0.24.4
+  
+  Closes #17849
+files (1):
+  .github/workflows/http3-linux.yml
+
+========
+commit 8724306e78b399917f38e161cf97592377f45e8d
+date: 2025-07-08
+message:
+  runtests: support memory-limits per test
+  
+  The idea here is to set limits per test how many allocations and maximum
+  amount of memory it is allowed to use. This is a means to make sure the
+  number and total size of allocations are kept in check and don't
+  mistakenly "blow up".
+  
+  If runtests.pl detects that the given limits have been exceeded it fails
+  the test case with an error.
+  
+  The `<verify>` part now supports `<limits>`, and in this section two
+  limits can be set for each test (verified in debug builds only):
+  
+      Allocations: [number of allocation calls]
+      Maximum allocated: [maximum concurrent memory allocated]
+  
+  Default limits (used if nothing is set in the test file):
+  
+      Allocations: 1000
+      Maximum allocated: 1000000
+  
+  Closes #17821
+files (22):
+  docs/tests/FILEFORMAT.md
+  tests/data/test1
+  tests/data/test1129
+  tests/data/test1156
+  tests/data/test1291
+  tests/data/test1559
+  tests/data/test1560
+  tests/data/test1651
+  tests/data/test2302
+  tests/data/test2303
+  tests/data/test2601
+  tests/data/test3207
+  tests/data/test440
+  tests/data/test442
+  tests/data/test445
+  tests/data/test497
+  tests/data/test500
+  tests/data/test575
+  tests/data/test747
+  tests/data/test751
+  tests/data/test993
+  tests/runtests.pl
+
+========
+commit b270fec68dc66c7a3d37a283cc147ba3c6fa7297
+date: 2025-07-08
+message:
+  quiche: fix missing include of url.h
+  
+  Reported-by: Karthik Dasari
+  Fixes #17857
+  Closes #17858
+files (1):
+  lib/vquic/curl_quiche.c
+
+========
+commit ac8271d020848bca7da0976bd4eeb57a0bb4178e
+date: 2025-07-08
+message:
+  libssh: fix readdir issues
+  
+  Signed-off-by: Eshan Kelkar <eshankelkar@galorithm.com>
+  Closes #17856
+files (1):
+  lib/vssh/libssh.c
+
+========
+commit 6654e770cef13a0ae98ac0d74ad8cdeba10c7d48
+date: 2025-07-08
+message:
+  KNOWN_BUGS: 10.2 Does not acknowledge getaddrinfo sorting policy
+  
+  Closes #16718
+  Closes #17861
+files (1):
+  docs/KNOWN_BUGS
+
+========
+commit fa0ed1fe4f7de6519dfc5519728e3710bfe077fc
+date: 2025-07-08
+message:
+  examples: beef up websocket.c
+  
+  Make `docs/examples/websocket.c more complete by showing how to handle
+  CURLE_AGAIN return codes and incomplete sends.
+  
+  Reported-by: Markus Unterwaditzer
+  Fixes #13288
+  Closes #17860
+files (1):
+  docs/examples/websocket.c
+
+========
+commit 8afb623bdd65b58876b1588f4280be00e5e84353
+date: 2025-07-08
+message:
+  windows: drop redundant `curl_wcsdup_callback` callback
+  
+  This callback was permanently mapped to libcurl's internal
+  `Curl_wcsdup()`, which always uses the customizable malloc for
+  allocation, thus making a custom mapping redundant anyway.
+  
+  To simplify, drop the callback and map `_tcsdup()` in Unicode mode
+  directly to `Curl_wcsdup()`.
+  
+  Also fixes:
+  - `curl_global_init()` which, before this patch, (re)initialized its
+    mapping to `_wcsdup()`, returning buffers potentially incompatible
+    with a custom allocator.
+    Bug: https://github.com/curl/curl/pull/17840#issuecomment-3044361245
+    Bug: https://github.com/curl/curl/pull/7540#issuecomment-2380995349
+    Co-reported-by: Luca Kellermann
+  
+  Follow-up to 76e047fc27b3a0b9e6d6d00cacf536e7b7c1b532 #7540
+  Assisted-by: Jay Satiro
+  
+  Closes #17843
+files (8):
+  lib/curl_memory.h
+  lib/curl_sspi.c
+  lib/easy.c
+  lib/setup-win32.h
+  lib/vauth/vauth.c
+  lib/vtls/schannel.c
+  tests/libtest/memptr.c
+  tests/server/memptr.c
+
+========
+commit 454395ba1ecc5be74d982bb4778dc4123bbe0554
+date: 2025-07-08
+message:
+  curl_osslq: fix missing include of url.h
+  
+  Follow-up to 4ccf3a31f596b1055d9f128e45d0a647d59b6f53 #17783
+  Follow-up to b270fec68dc66c7a3d37a283cc147ba3c6fa7297 #17858
+  Ref: #17857
+  Closes #17864
+files (1):
+  lib/vquic/curl_osslq.c
+
+========
+commit 9db91370666090f9b40ff4196fc8c71b7c2c3646
+date: 2025-07-08
+message:
+  tests: fix 1301, 1308 to fail on error
+  
+  They were using a macro designed for unit tests. It does not fail when
+  used in libtests. Make similar macros for these tests, and make them
+  return a failure.
+  
+  Also:
+  - makes these two tests align with the rest of libtests, by including
+    `first.h` instead of `curlcheck.h`.
+  - since libtests no longer need to depend on tests/unit, drop this
+    dependency from build scripts.
+  
+  Closes #17867
+files (4):
+  tests/libtest/CMakeLists.txt
+  tests/libtest/Makefile.am
+  tests/libtest/lib1301.c
+  tests/libtest/lib1308.c
+
+========
+commit 784c17b7d98caa9b500a56e345c1aadca9d009ed
+date: 2025-07-09
+message:
+  tests: move `curlcheck.h` to libtest as `unitcheck.h`
+  
+  To simplify dependencies, and sync tunits and units builds further.
+  
+  `curlcheck.h` already depended on logic implemented within libtests:
+  it referenced a global variable (`unitfail`) defined in `first.c` and
+  declared in `test.h`.
+  
+  Also:
+  - rename to `unitcheck.h` to indicate it's meant for unit tests.
+  - make `unitcheck.h` include `first.h` instead of `test.h`.
+    This brings header use closer to libtests. It also includes
+    `curlx/curlx.h` for all unit tests by default now.
+  - move `unitfail` declaration from `test.h` to `first.h`.
+    To match its definition in `first.c`.
+  - drop now redundant per-test curlx header includes.
+  
+  Closes #17868
+files (69):
+  tests/libtest/Makefile.inc
+  tests/libtest/first.h
+  tests/libtest/test.h
+  tests/libtest/unitcheck.h
+  tests/tunit/CMakeLists.txt
+  tests/tunit/Makefile.am
+  tests/tunit/tool1394.c
+  tests/tunit/tool1604.c
+  tests/tunit/tool1621.c
+  tests/unit/CMakeLists.txt
+  tests/unit/Makefile.am
+  tests/unit/Makefile.inc
+  tests/unit/README.md
+  tests/unit/unit1300.c
+  tests/unit/unit1302.c
+  tests/unit/unit1303.c
+  tests/unit/unit1304.c
+  tests/unit/unit1305.c
+  tests/unit/unit1307.c
+  tests/unit/unit1309.c
+  tests/unit/unit1323.c
+  tests/unit/unit1330.c
+  tests/unit/unit1395.c
+  tests/unit/unit1396.c
+  tests/unit/unit1397.c
+  tests/unit/unit1398.c
+  tests/unit/unit1399.c
+  tests/unit/unit1600.c
+  tests/unit/unit1601.c
+  tests/unit/unit1602.c
+  tests/unit/unit1603.c
+  tests/unit/unit1605.c
+  tests/unit/unit1606.c
+  tests/unit/unit1607.c
+  tests/unit/unit1608.c
+  tests/unit/unit1609.c
+  tests/unit/unit1610.c
+  tests/unit/unit1611.c
+  tests/unit/unit1612.c
+  tests/unit/unit1614.c
+  tests/unit/unit1615.c
+  tests/unit/unit1616.c
+  tests/unit/unit1620.c
+  tests/unit/unit1650.c
+  tests/unit/unit1651.c
+  tests/unit/unit1652.c
+  tests/unit/unit1653.c
+  tests/unit/unit1654.c
+  tests/unit/unit1655.c
+  tests/unit/unit1656.c
+  [... 19 more files]
+
+========
+commit 9990c14ba54a428920d5f1e83931b3ef310b2522
+date: 2025-07-09
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit 7ffb2cbf3e8f65fc60aa0be5b67071b6b727d1a6
+date: 2025-07-09
+message:
+  renovate.json: migrate config to new format
+  
+  Closes #17854
+files (1):
+  renovate.json
+
+========
+commit 3163d0ac398ee67ca06cdac3d4be9430dc790226
+date: 2025-07-09
+message:
+  GHA: update dependency gnutls/gnutls to v3.8.10
+  
+  Closes #17872
+files (1):
+  .github/workflows/http3-linux.yml
+
+========
+commit 7735cf8199032c2a1ec14e8e2c7a5ecf87ef28ac
+date: 2025-07-09
+message:
+  GHA/macos: adapt to macos-15 for upcoming macos-latest bump
+  
+  macos-latest is soon to switch to macos-15. Make sure it keeps working.
+  
+  Closes #17873
+files (1):
+  .github/workflows/macos.yml
+
+========
+commit a47695db33e3544faaf64eb6dc275bf084f111b0
+date: 2025-07-09
+message:
+  test1499, 1599: use `%LOGDIR`
+  
+  Fixing test 1599 also fixes these warnings in the test log:
+  ```
+  Use of uninitialized value in join or string at /home/runner/work/curl/curl/tests/runner.pm line 774.
+  ```
+  https://github.com/curl/curl/actions/runs/16157402085/job/45602590085?pr=17768#step:39:743
+  
+  Assisted-by: Daniel Stenberg
+  
+  Fixes #17871
+  Closes #17874
+files (2):
+  tests/data/test1499
+  tests/data/test1599
+
+========
+commit 897633eb210d5c8861495ce12d2e0ebdc1919efc
+date: 2025-07-09
+message:
+  docs: mention the as-is concept generically
+  
+  for curl command line options and for curl_easy_setopt
+  
+  Closes #17829
+files (2):
+  docs/cmdline-opts/_OPTIONS.md
+  docs/libcurl/curl_easy_setopt.md
+
+========
+commit 7ed9dac2f9ac797fec7d3c6682f74a869682ec03
+date: 2025-07-09
+message:
+  libtests: more header tidy-ups
+  
+  - make `test*` sources include `first.h`, like all others.
+  - drop redundant `curlx/*` includes after the above.
+  - merge `test.h` into `first.h`, now that no other file uses it.
+    (and `first.h` had almost no content.)
+    To simplify and sync header structure with other tests.
+  
+  Closes #17875
+files (6):
+  tests/libtest/Makefile.inc
+  tests/libtest/first.h
+  tests/libtest/test.h
+  tests/libtest/testtrace.c
+  tests/libtest/testtrace.h
+  tests/libtest/testutil.h
+
+========
+commit 20ef31a751bb8f190d4f042f9db0c90daa2d2c2d
+date: 2025-07-10
+message:
+  projects/build-openssl.bat: remove
+  
+  This is a script for building OpenSSL to be used with legacy Visual
+  Studio builds.
+  
+  I don't think it is our job to provide nor maintain OpenSSL build
+  scripts.
+  
+  Remove
+  
+  Closes #17879
+files (2):
+  Makefile.am
+  projects/build-openssl.bat
+
+========
+commit 51369ae78b6a0cab394433e71c4decc95ffe78f7
+date: 2025-07-10
+message:
+  http2: fix var types in is_alive() implementations
+  
+  Closes #17881
+files (2):
+  lib/cf-h2-proxy.c
+  lib/http2.c
+
+========
+commit 74a94e699a8e68025432d48433603b80c72b7afb
+date: 2025-07-10
+message:
+  socks: fix query when filter context is null
+  
+  socks connection filter context may be NULL at the time
+  of a query, accomodate for that.
+  
+  Closes #17885
+files (1):
+  lib/socks.c
+
+========
+commit 695eee432fc99eb3c004a160097550f3ffcd52f2
+date: 2025-07-10
+message:
+  h3: fix query of concurrent streams
+  
+  Queries gave wrong value or ran into NULL pointers when called at
+  times when connection filter was not fully initialized.
+  
+  Closes #17886
+files (3):
+  lib/http2.c
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+
+========
+commit d516628d14e3cb079f4863f1f36e64c9d4810271
+date: 2025-07-10
+message:
+  curl: unify pointer names to global config
+  
+  Use 'config' for pointing to a OperationConfig
+  
+  Use 'global' for pointing to GlobalConfig
+  
+  Bonus: add config_alloc(), an easier way to allocate + init a new
+  OperationConfig struct.
+  
+  Closes #17888
+files (20):
+  src/tool_cb_dbg.c
+  src/tool_cb_hdr.c
+  src/tool_cb_wrt.c
+  src/tool_cfgable.c
+  src/tool_cfgable.h
+  src/tool_easysrc.c
+  src/tool_easysrc.h
+  src/tool_formparse.c
+  src/tool_formparse.h
+  src/tool_getparam.c
+  src/tool_getparam.h
+  src/tool_main.c
+  src/tool_msgs.c
+  src/tool_msgs.h
+  src/tool_operate.h
+  src/tool_parsecfg.c
+  src/tool_parsecfg.h
+  src/tool_setopt.c
+  src/tool_setopt.h
+  tests/data/test96
+
+========
+commit f0b8137c1cbe3ac47e506bffe9827a43e172c599
+date: 2025-07-10
+message:
+  curl: remove the global argument from many functions
+  
+  Since the config struct has a pointer to it, both pointers don't need to
+  be passed on.
+  
+  Closes #17890
+files (10):
+  src/config2setopts.c
+  src/config2setopts.h
+  src/tool_getparam.c
+  src/tool_getparam.h
+  src/tool_operate.c
+  src/tool_parsecfg.c
+  src/tool_setopt.c
+  src/tool_setopt.h
+  src/tool_ssls.c
+  src/tool_ssls.h
+
+========
+commit 88ff396549e12f070c65e69a0411d2e3e00be5b0
+date: 2025-07-11
+message:
+  checksrc-all: rewrite in Perl, remove `checksrc.bat`
+  
+  `checksrc.bat` was outdated and required Perl for `checksrc.pl` anyway.
+  Rewrite `checksrc-all.sh` in Perl, making it usable in envs without
+  a POSIX shell.
+  
+  Closes #17882
+files (7):
+  .github/workflows/checksrc.yml
+  .github/workflows/distcheck.yml
+  Makefile.am
+  projects/checksrc.bat
+  scripts/Makefile.am
+  scripts/checksrc-all.pl
+  scripts/checksrc-all.sh
+
+========
+commit 55509b045b665245ea15fdb4a1d51abe17bc3555
+date: 2025-07-11
+message:
+  test1175: fix to run, and fix documentation issues detected
+  
+  Fix test 1175 by passing the source root directory (was: tests).
+  
+  Before this patch this caused silent Perl warnings and returning success
+  without executing the tests, due to:
+  ```
+  readline() on closed filehandle $f at ../../tests/test1175.pl line 55.
+  readline() on closed filehandle $f at ../../tests/test1175.pl line 39.
+  ```
+  
+  Running the test revealed these issues:
+  ```
+  CURLE_FUNCTION_NOT_FOUND is not in libcurl-errors.md
+  CURLE_HTTP_POST_ERROR is not in libcurl-errors.md
+  CURLE_TELNET_OPTION_SYNTAX is not in libcurl-errors.md
+  CURLM_CALL_MULTI_SOCKET is not in libcurl-errors.md
+  ```
+  
+  Apply fixes:
+  - mark `CURLE_FUNCTION_NOT_FOUND` deprecated by 7.53.0
+  - mark `CURLE_HTTP_POST_ERROR` deprecated by 7.56.0
+  - mark `CURLE_TELNET_OPTION_SYNTAX` deprecated by 7.78.0
+  - document `CURLM_CALL_MULTI_SOCKET` as a synonym for
+    `CURLM_CALL_MULTI_PERFORM`
+  - test1477: exclude `CURLM_CALL_MULTI_SOCKET`.
+  
+  But, these weren't officially deprecated. It may need more updates
+  to reflect that in other places, or fix the issues differently.
+  
+  Follow-up to 66ec950004cd45350ad81134557be86391397048 #12424
+  Follow-up to 74f441c6d31ff8f8bfd242c3d4027d4a56230ce1 #4628
+  
+  Cherry-picked from #17877
+  Closes #17880
+files (4):
+  docs/libcurl/libcurl-errors.md
+  docs/libcurl/symbols-in-versions
+  tests/data/test1175
+  tests/test1477.pl
+
+========
+commit 202f0752ea3fbe3c483800276ead5b2a4c24a556
+date: 2025-07-11
+message:
+  test1222: fix for out-of-tree and no-libcurl-manual builds
+  
+  Before this patch this test succeeded silently and unconditionally,
+  when run on an out-of-tree curl build.
+  
+  Also fix to exit gracefully if no libcurl manuals are found.
+  
+  Fixing:
+  ```
+  readline() on closed filehandle $m at ../../tests/test1222.pl line 153.
+  ```
+  
+  Cherry-picked from #17877
+  Closes #17892
+files (2):
+  tests/data/test1222
+  tests/test1222.pl
+
+========
+commit 8eab2b70860e285525130f69b22ac5567292c659
+date: 2025-07-11
+message:
+  tidy-up: whitespace
+  
+  Cherry-picked from #17877
+  Cherry-picked from #17876
+  
+  Closes #17896
+files (70):
+  docs/libcurl/symbols-in-versions
+  lib/bufq.h
+  lib/cf-h1-proxy.c
+  lib/cf-h2-proxy.c
+  lib/cf-https-connect.c
+  lib/cf-socket.c
+  lib/cf-socket.h
+  lib/cfilters.c
+  lib/connect.c
+  lib/content_encoding.c
+  lib/cshutdn.c
+  lib/curl_setup.h
+  lib/curl_trc.c
+  lib/curlx/strparse.c
+  lib/curlx/strparse.h
+  lib/doh.c
+  lib/ftp.c
+  lib/hash.c
+  lib/hash.h
+  lib/http2.c
+  lib/http_aws_sigv4.c
+  lib/memdebug.c
+  lib/mime.c
+  lib/mqtt.c
+  lib/multi.c
+  lib/multiif.h
+  lib/rand.c
+  lib/sendf.c
+  lib/socks.c
+  lib/telnet.c
+  lib/uint-hash.c
+  lib/vauth/cleartext.c
+  lib/vauth/digest.c
+  lib/vauth/oauth2.c
+  lib/vquic/curl_msh3.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/curl_ngtcp2.h
+  lib/vquic/curl_osslq.c
+  lib/vquic/curl_quiche.c
+  lib/vquic/vquic.c
+  lib/vquic/vquic_int.h
+  lib/vssh/libssh2.c
+  lib/vssh/wolfssh.c
+  lib/vtls/gtls.c
+  lib/vtls/rustls.c
+  lib/vtls/vtls.c
+  lib/vtls/vtls.h
+  lib/vtls/vtls_scache.c
+  lib/vtls/x509asn1.c
+  src/tool_setup.h
+  [... 20 more files]
+
+========
+commit ddcfd2d511d9e7c618ff5e56a60573396d775672
+date: 2025-07-12
+message:
+  tidy-up: whitespace (more in Perl)
+  
+  Follow-up to 8eab2b70860e285525130f69b22ac5567292c659 #17896
+  Cherry-picked from #17877
+  Closes #17901
+files (43):
+  docs/libcurl/mksymbolsmanpage.pl
+  scripts/cd2cd
+  scripts/cd2nroff
+  scripts/checksrc.pl
+  scripts/completion.pl
+  scripts/managen
+  scripts/mdlinkcheck
+  scripts/mk-ca-bundle.pl
+  scripts/singleuse.pl
+  scripts/top-complexity
+  src/mk-file-embed.pl
+  src/mkhelp.pl
+  tests/appveyor.pm
+  tests/data/test1056
+  tests/data/test1082
+  tests/data/test1083
+  tests/data/test1506
+  tests/data/test1510
+  tests/data/test1512
+  tests/data/test1542
+  tests/data/test2072
+  tests/data/test2402
+  tests/data/test2404
+  tests/data/test2502
+  tests/data/test8
+  tests/data/test96
+  tests/libtest/test1013.pl
+  tests/libtest/test613.pl
+  tests/pathhelp.pm
+  tests/runtests.pl
+  tests/servers.pm
+  tests/test1119.pl
+  tests/test1135.pl
+  tests/test1139.pl
+  tests/test1165.pl
+  tests/test1167.pl
+  tests/test1173.pl
+  tests/test1175.pl
+  tests/test1486.pl
+  tests/test1488.pl
+  tests/test745.pl
+  tests/test971.pl
+  tests/testcurl.pl
+
+========
+commit 368ba4e13fe722be9dcc9bcb96b26b2e76007c11
+date: 2025-07-12
+message:
+  tidy-up: drop redundant `#ifdef` before `#undef`
+  
+  Closes #17899
+files (2):
+  lib/curl_setup.h
+  lib/setup-vms.h
+
+========
+commit 886389dc01cd59b5718ba8f60f242c8094100c1c
+date: 2025-07-12
+message:
+  lib: stop `time()` debug overrides at the end of source in altsvc, hsts
+  
+  To avoid applying it to all other sources in unity mode.
+  
+  This may have affected tests setting a custom time via `CURL_TIME`,
+  in unity builds: 446, 780, 781, 782, 783, 970, 972, 1654, 1660
+  
+  Closes #17897
+files (2):
+  lib/altsvc.c
+  lib/hsts.c
+
+========
+commit 75395eb003f9bdae9d72b6c01d94e21cb329b74c
+date: 2025-07-12
+message:
+  scripts: fix to quote the copyright email address
+  
+  Also:
+  - fix the generated output in repo files.
+  
+  Cherry-picked from #17877
+  Closes #17903
+files (7):
+  docs/libcurl/mksymbolsmanpage.pl
+  docs/libcurl/opts/CURLOPT_UPLOAD_FLAGS.md
+  docs/runtests.md
+  docs/testcurl.md
+  scripts/cd2cd
+  scripts/extract-unit-protos
+  scripts/nroff2cd
+
+========
+commit c6b2d3d911ed49612fdd63625133035aa6d297e2
+date: 2025-07-12
+message:
+  connect: drop unused struct member
+  
+  Follow-up to 283af039c819bd8039f8d7314f924079782d5abb #14863
+  
+  Closes #17908
+files (1):
+  lib/connect.c
+
+========
+commit 86f43af95122f49b1fb95e0ad42955af431cae5b
+date: 2025-07-12
+message:
+  misc: fix typos
+  
+  Just fixing some typos using: https://github.com/crate-ci/typos
+  
+  Closes #17904
+files (21):
+  docs/CURLDOWN.md
+  docs/KNOWN_BUGS
+  docs/cmdline-opts/json.md
+  lib/cfilters.h
+  lib/conncache.h
+  lib/cookie.c
+  lib/llist.h
+  lib/multi.c
+  lib/pingpong.h
+  lib/smtp.c
+  lib/vquic/curl_ngtcp2.c
+  lib/vtls/x509asn1.c
+  lib/ws.c
+  scripts/cd2nroff
+  scripts/managen
+  tests/http/test_31_vsftpds.py
+  tests/http/test_32_ftps_vsftpd.py
+  tests/libtest/lib2405.c
+  tests/unit/unit1658.c
+  tests/unit/unit3211.c
+  tests/unit/unit3214.c
+
+========
+commit e23ba712694373d8f39320051bcbc0d79600a199
+date: 2025-07-12
+message:
+  lib/vtls: prefer rustls-ffi ciphersuite name API
+  
+  Closes #17906
+files (1):
+  lib/vtls/rustls.c
+
+========
+commit 308922ed043f0d865a4f40807ee747d9fba0553e
+date: 2025-07-12
+message:
+  lib/vtls: prefer ciphersuite to cipher in msgs
+  
+  Closes #17906
+files (1):
+  lib/vtls/rustls.c
+
+========
+commit d85b5d2656b0d4632209d3780da22066d717ddb3
+date: 2025-07-12
+message:
+  lib/vtls: log rustls negotiated KEX group name
+  
+  Closes #17906
+files (1):
+  lib/vtls/rustls.c
+
+========
+commit a2028823a8154208f990696431b9eb23fc11fc69
+date: 2025-07-12
+message:
+  lib/vts: fix a copy-pasted early data comment typo
+  
+  In gtls.c there was a typo'd comment that I think was missing the word
+  "no" to indicate there's "no GnuTLS way to signal no EarlyData".
+  
+  This commit fixes that typo, and also updates a copy-pasted instance
+  that made it into wolfssl.c where it should refer to the WolfSSL API
+  missing the capability, not GnuTLS.
+  
+  Closes #17907
+files (2):
+  lib/vtls/gtls.c
+  lib/vtls/wolfssl.c
+
+========
+commit b234da49b6d1b2d14e2f1e8a66b64bfc219dcacc
+date: 2025-07-12
+message:
+  docs: note SSLS-EXPORT feature in -ssl-sessions doc
+  
+  Without a libcurl built with the SSLS-EXPORT feature this command line
+  option produces:
+  
+    curl: option --ssl-sessions: the installed libcurl version does not support this
+    curl: try 'curl --help' or 'curl --manual' for more information
+  
+  Add a note of warning on the -ssl-session docs page to account for this.
+  
+  Closes #17909
+files (1):
+  docs/cmdline-opts/ssl-sessions.md
+
+========
+commit c23f81e5b282e9ef214843057547c0a12c493c8c
+date: 2025-07-12
+message:
+  docs: sync -tls-earlydata support w/ CURLOPT_SSL_OPTIONS
+  
+  Support for early data has been added to wolfSSL and quictls/OpenSSL.
+  
+  Closes #17909
+files (1):
+  docs/cmdline-opts/tls-earlydata.md
+
+========
+commit 7331208ec54250b26c9297592398e04f8b22b09e
+date: 2025-07-12
+message:
+  GHA/checksrc: use Linux for CI checks, merge job into misc checks
+  
+  CI check used macOS before this patch, but with the help of Linuxbrew,
+  latest zizmor and shellcheck are also available on Linux.
+  
+  Also:
+  - migrate CI checks to the misc check workflow, to make both shellcheck
+    use the same, latest, shellcheck version, and to save the overhead of
+    an extra workflow.
+  
+  Closes #17911
+files (1):
+  .github/workflows/checksrc.yml
+
+========
+commit dac8c83ab416a39b7d6b765334ccb9cd3be45b44
+date: 2025-07-12
+message:
+  tool_paramhelp: fix language in comments
+  
+  and tweak the logic a little bit
+  
+  Closes #17895
+files (1):
+  src/tool_paramhlp.c
+
+========
+commit b1fb8da0fa09535f8968138f3e866473b44c13e3
+date: 2025-07-12
+message:
+  wolfssl: add support for ML_KEM hybrids
+  
+  For parity with OpenSSL 3.5
+  
+  Closes #17902
+files (1):
+  lib/vtls/wolfssl.c
+
+========
+commit 99f0ebc508ee79b391511970f905fec87abc7a96
+date: 2025-07-13
+message:
+  libcurl.m4: fix indentation
+  
+  Closes #17913
+files (1):
+  docs/libcurl/libcurl.m4
+
+========
+commit 9bdd08b3b22abff58684f8e811e5e93380060771
+date: 2025-07-13
+message:
+  GHA: minor tidy-ups
+  
+  - GHA/checksrc: make a step name more accurate.
+  - cmakelint.sh: make sure to run from project root.
+    To make it easier to run locally.
+  - cmakelint.sh: use `set -eu`.
+  
+  Closes #17915
+files (2):
+  .github/workflows/checksrc.yml
+  scripts/cmakelint.sh
+
+========
+commit 826a32dff31645d70fd8a91228a502ceb54db9ef
+date: 2025-07-13
+message:
+  altsvc: accept 'clear' without semicolon as well
+  
+  Extend test 1654 to verify
+  
+  Fixes #17917
+  Reported-by: Luke Wilde
+  Closes #17918
+files (2):
+  lib/altsvc.c
+  tests/unit/unit1654.c
+
+========
+commit 96294df02a613b931b2932f156f406831cda81b9
+date: 2025-07-13
+message:
+  tests: raise two memory limits
+  
+  Runing the tests locally without valgrind test 518 and 537 would run
+  over their limits.
+  
+  Plus init a variable in runtests.pl to avoid a warning output.
+  
+  Closes #17919
+files (3):
+  tests/data/test518
+  tests/data/test537
+  tests/runtests.pl
+
+========
+commit b6c636256d437d19a5faebdf18465476caed4682
+date: 2025-07-13
+message:
+  RELEASE-NOTES: synced
+files (1):
+  RELEASE-NOTES
+
+========
+commit f5a44e154916bf3d287cc4c84d8263538405078d
+date: 2025-07-14
+message:
+  top-complexity: also output average complexity
+  
+  Closes #17920
+files (1):
+  scripts/top-complexity
+
+========
+commit af81e8fe5f45276877489d49e00cee874d4cd7bc
+date: 2025-07-14
+message:
+  VULN-DISCLOSURE-POLICY.md: 7 days embargo is max
+  
+  It was recently updated in this doc to seven, but there were *two*
+  numbers mentioned and only one of them was updated leaving the paragraph
+  quite confusing.
+  
+  Follow-up to 83c90e50472f32b74e388f6e524d
+  
+  Closes #17921
+files (1):
+  docs/VULN-DISCLOSURE-POLICY.md
+
+========
+commit 245783338cb0bd50cafc152cfc2be5c69fa0b725
+date: 2025-07-14
+message:
+  runner.pm: use `dirname()` in `singletest_prepare()`
+  
+  Replacing a regex, for portability.
+  
+  Reported-by: Stefan Eissing
+  Bug: https://github.com/curl/curl/issues/17871#issuecomment-3051830614
+  
+  Cherry-picked from #17877
+  Closes #17900
+files (1):
+  tests/runner.pm
+
+========
+commit 2f3890baaf9873c4c901e4d1a6ddee4ff3c283cf
+date: 2025-07-14
+message:
+  config-win32: fix default targets, shorten macro logic
+  
+  When using winbuild or Visual Studio IDE Project Files.
+  To simplify and prepare for dropping support for VS2008.
+  
+  Details:
+  - fix VS2012 default target to be Windows 8 (was Vista).
+    Confirmed by CI:
+    ```
+    -- The C compiler identification is MSVC 17.0.61030.0
+    -- Found _WIN32_WINNT=0x0602
+    ```
+    Ref: https://ci.appveyor.com/project/curlorg/curl/builds/51594696/job/elbl0w5n7fmoos2f#L45
+    It also aligns with the default being Windows 7 for VS2010,
+    and Windows Vista for VS2008.
+  - bump minimum target to XP (was Windows 2000) when using VS2008.
+    curl requires XP.
+  - add Windows release names to comments for clarity.
+  - add hex Windows version to a comment for clarity.
+  - merge VS2008/VS2012 minimum/default logic and comments.
+  - reduce scope of local minimum/default macros.
+  - shorten comments to fit within line limit.
+  
+  Closes #17916
+files (1):
+  lib/config-win32.h
+
+========
+commit 8675c9e3f3c2d810c1b5b9998812c30f8c53f4aa
+date: 2025-07-14
+message:
+  GHA: move iOS jobs from non-native to macos workflow
+  
+  No instant benefit, but it brings all Apple jobs into the same workflow.
+  
+  Then perhaps allows intergrating iOS jobs with macOS ones, and in
+  the meantime keep them more tightly aligned.
+  
+  Closes #17912
+files (2):
+  .github/workflows/macos.yml
+  .github/workflows/non-native.yml
+
+========
+commit f98c0ba834d4b4da480373b732a86976f9064ccd
+date: 2025-07-14
+message:
+  GHA/windows: drop Windows CE jobs from CI
+  
+  In preparation for the removal of Windows CE support.
+  
+  These jobs were also using a macOS runner, which is a waste. And it'd be
+  too much effort to move them over to Windows or Linux.
+  
+  Follow-up to 8491e6574cde770b227ca0e1cd66548291f49661 #17379
+  
+  Closes #17924
+files (1):
+  .github/workflows/windows.yml
+
+========
+commit 674ad27f7738b726edce0ab2b3c664dbf84d5837
+date: 2025-07-14
+message:
+  http/3: report handshake with version and cipher as for TCP connections
+  
+  Make reporting into separate functions, to be called from QUIC handshakes
+  as well.
+  
+  Closes #17922
+files (9):
+  lib/vquic/curl_ngtcp2.c
+  lib/vquic/vquic-tls.c
+  lib/vquic/vquic-tls.h
+  lib/vtls/gtls.c
+  lib/vtls/gtls.h
+  lib/vtls/openssl.c
+  lib/vtls/openssl.h
+  lib/vtls/wolfssl.c
+  lib/vtls/wolfssl.h
+
+========
+commit e9ae1bd404e9ec095ebebb9a89d62566555c36b4
+date: 2025-07-14
+message:
+  connection: clarify `transport`
+  
+  The `transport` to use for a transfer, e.g. TCP/QUIC/UNIX/UDP, is
+  initially selected by options and protocol used. This is set at the
+  `struct connectdata` as `transport` member.
+  
+  During connection establishment, this transport may change due to
+  Alt-Svc or Happy-Eyeballing. Most common is the switch from TCP to QUIC.
+  
+  Rename the connection member to `transport_wanted` and add a way to
+  query the connection for the transport in use via a new connection
+  filter query.
+  
+  The filter query can also be used in the happy eyeballing attempts when
+  code needs to know which transport is used by the "filter below". This
+  happens in wolfssl initialization, as one example.
+  
+  Closes #17923
+files (16):
+  lib/asyn-ares.c
+  lib/asyn-thrdd.c
+  lib/cf-https-connect.c
+  lib/cf-socket.c
+  lib/cfilters.c
+  lib/cfilters.h
+  lib/connect.c
+  lib/ftp.c
+  lib/hostip6.c
+  lib/http.c
+  lib/tftp.c
+  lib/url.c
+  lib/urldata.h
+  lib/vquic/vquic.c
+  lib/vquic/vquic.h
+  lib/vtls/wolfssl.c
+
+========
+commit 3222eabe18a0e2c270e14e1d4eb6dc046cff1fe5
+date: 2025-07-14
+message:
+  tidy-up: whitespace/indent
+  
+  Closes #17925
+files (9):
+  configure.ac
+  include/curl/system.h
+  lib/connect.c
+  lib/http_proxy.h
+  lib/socks_gssapi.c
+  lib/vtls/openssl.c
+  lib/vtls/schannel_int.h
+  m4/curl-schannel.m4
+  src/tool_getparam.c
+
+========
+commit c680aa11af98689d17b52a6f0d83cea2cfe09405
+date: 2025-07-14
+message:
+  genserv.pl: fix newline in usage text
+  
+  Cherry-picked from #17877
+files (1):
+  tests/certs/genserv.pl
+
+========
+commit 464fc67fbe834fea5f0577590655b546fdf15a12
+date: 2025-07-14
+message:
+  test1706: pass include directory to `managen` for out-of-tree builds
+  
+  Fixing:
+  ```
+  readline() on closed filehandle INC at ../../curl-99.98.97/tests/../scripts/managen line 1299.
+  ```
+  Ref: https://github.com/curl/curl/actions/runs/16224106087/job/45811979199?pr=17877#step:3:8545
+  
+  Cherry-picked from #17877
+  Closes #17926
+files (1):
+  tests/data/test1706
+
+========
+commit 8535068c24184495e7852df52dc514237b1ae0d4
+date: 2025-07-15
+message:
+  config-win32: fix to set target version early
+  
+  To set it before checking for it while enabling `HAVE_INET_NTOP` and
+  `HAVE_INET_PTON` for Vista (and up) targets.
+  
+  May have affected winbuild or Visual Studio IDE Project Files.
+  
+  Follow-up to 68fa9bf3f5d7b4fcbb57619f70cb4aabb79a51f6 #9712
+  
+  Closes #17928
+files (1):
+  lib/config-win32.h
+
+========
+commit e507f9347a07fdb7770e0ea7e40d0d4b83bc8313
+date: 2025-07-15
+message:
+  test3207: allow more allocations
+  
+  This limit was triggered in a PR that did not change any sizes, showing
+  the previous limit for this was a little tight.
+  
+  Ref: #17894
+  Closes #17932
+files (1):
+  tests/data/test3207
+
+========
+commit 4b86d369b6fb983c7d7026febb99f06973e1328a
+date: 2025-07-15
+message:
+  DEPRECATE.md: add VS2005 removal to the list
+  
+  Follow-up to e0fd5790d94feb239f7d2457578f2a34c85cdd65 #16004
+  
+  Closes #17934
+files (1):
+  docs/DEPRECATE.md
+
+========
+commit c538bf541991e1f4c60b35f779c56b7077234835
+date: 2025-07-15
+message:
+  ldap: initial support for --with-ldap option
+  
+  Add the --with-ldap option so we can specify an include and library path for LDAP.
+files (1):
+  configure.ac
+
+========
+commit fd820733dd9b0a5c1dfbaf04893890bf21cfadf9
+date: 2025-07-15
+message:
+  test: add a test for static LDAP
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit 272ec8692592467ca16615f179561de56cdf26fc
+date: 2025-07-15
+message:
+  ldap: avoid automake caching issues with LDAP library names
+files (1):
+  configure.ac
+
+========
+commit ab03ea99a30ec274e5360773abe8ed0655d04ecd
+date: 2025-07-15
+message:
+  ldap: If ldap-lib is sufficient, add it to LIBS.
+files (1):
+  configure.ac
+
+========
+commit b027a1845609ec38d9797d0dfc36a3c60bb52b09
+date: 2025-07-15
+message:
+  configure: order LDAP after the SSL libraries
+files (1):
+  configure.ac
+
+========
+commit c8a990f079573ac56ca79acf5337378506ab7d60
+date: 2025-07-15
+message:
+  ci: install libssl-dev in the openldap static test
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit 4910ee0dc35a3dd231b8c5975bb3eec9dd42c16f
+date: 2025-07-15
+message:
+  ci: fix ldap install location and add renovate rule for openldap
+files (2):
+  .github/workflows/linux.yml
+  renovate.json
+
+========
+commit 48c6927f3b708fc6b6c0cd65d7971380798c8696
+date: 2025-07-15
+message:
+  ci: consolidate openldap step into openssl krb5
+  
+  Closes #17891
+files (1):
+  .github/workflows/linux.yml
+
+========
+commit 1962573a9363c0c90c24dff6fc3dc1eaf96ab1cd
+date: 2025-07-15
+message:
+  release-notes.pl: ignore dupes on input and output
+  
+  Re-running this script now makes it track the already mentioned
+  changelog entries and not add them again even if the git log contains
+  them.
+  
+  This makes the script better handle reruns in a release branch after
+  rebasing on a later version of master.
+  
+  Closes #17937
+files (1):
+  scripts/release-notes.pl
+
+========
+commit 4ed1c14545ffff372a3597bd886b6b3708f8c55b
+date: 2025-07-15
+message:
+  autotools: stop checking for the `pw32` platform
+  
+  It's most likely a reference to Posix-over-Win32 layer:
+  
+  https://pw32.sourceforge.net/main.html (last updated: 2001-05-01)
+  https://sourceforge.net/projects/pw32/
+  https://sourceforge.net/projects/pw32/files/ (latest date: 2001-10-12)
+  
+  Closes #17936
+files (1):
+  m4/xc-lt-iface.m4
+
+========
+commit 566428160b26e579f3b4f9cf2a6b89631f2cbe6d
+date: 2025-07-16
+message:
+  THANKS: new contributors in 8.15.0
+files (1):
+  docs/THANKS
+
+========
+commit cfbfb65047e85e6b08af65fe9cdbcf68e9ad496a
+date: 2025-07-16
+message:
+  RELEASE-NOTES: synced
+  
+  8.15.0 release
+files (2):
+  RELEASE-NOTES
+  docs/VERSIONS.md

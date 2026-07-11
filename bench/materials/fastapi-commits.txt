@@ -1,0 +1,526 @@
+# Raw commit list: fastapi/fastapi 0.116.2..0.117.0
+# Commits: 44 (chronological, oldest first). Head tag 0.117.0 committed 2025-09-20.
+# Fields per commit: full SHA + author date / full commit message / files touched.
+
+========
+commit 805ab1be5b582783f7e640555692e6f14c585ae0
+date: 2025-09-18
+message:
+  📌 Pin `httpx` to `>=0.23.0,<1.0.0` (#14086)
+files (3):
+  pyproject.toml
+  requirements-docs-tests.txt
+  requirements-github-actions.txt
+
+========
+commit 5c1f87c56387a96dbdddb2b1c4ec9ba48dcebc4e
+date: 2025-09-18
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 47acc62e54ff5861ae6479a6f3c3803d1d139316
+date: 2025-09-20
+message:
+  🛠️ Update `docs.py generate-readme` command to remove permalinks from headers (#14055)
+files (2):
+  README.md
+  scripts/docs.py
+
+========
+commit ee46b851bc9ab472de6232c39a4e35fa19c42a52
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit a95e91e46e230db27a75f39639a1f255a8b177ae
+date: 2025-09-20
+message:
+  ⬆️ Update mypy to 1.14.1 (#12970)
+  
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+  Co-authored-by: Sofie Van Landeghem <svlandeg@users.noreply.github.com>
+  Co-authored-by: svlandeg <svlandeg@github.com>
+  Co-authored-by: svlandeg <sofie.vanlandeghem@gmail.com>
+files (3):
+  fastapi/encoders.py
+  fastapi/routing.py
+  requirements-tests.txt
+
+========
+commit ccfca4cb06148b8ccbb716ec4feafe5fda6bcaa6
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 4c9c3b59426f53dcac8bb30640acd895657655bc
+date: 2025-09-20
+message:
+  🔨 Update translations script (#13968)
+  
+  Co-authored-by: Nils Lindemann <nilsherolindemann@proton.me>
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+files (1):
+  scripts/translate.py
+
+========
+commit 111431295c9cd6a8ea272658eb5ea6bc9d7f9f77
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit f10ed69b9743a4db06d98b691abd25c8342c7909
+date: 2025-09-20
+message:
+  ✅ Add LLM test file (#14049)
+  
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+files (2):
+  docs/de/docs/_llm-test.md
+  docs/en/docs/_llm-test.md
+
+========
+commit 9d7388d9f15632eee6d98faf93b19f1e9ff27ce9
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 7095a110563b476dbc3a02501d5ec73b6b52efd7
+date: 2025-09-20
+message:
+  📝 Fix and Improve English Documentation (#14048)
+  
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+files (13):
+  docs/en/docs/advanced/async-tests.md
+  docs/en/docs/advanced/custom-response.md
+  docs/en/docs/advanced/response-headers.md
+  docs/en/docs/advanced/websockets.md
+  docs/en/docs/deployment/docker.md
+  docs/en/docs/features.md
+  docs/en/docs/how-to/custom-docs-ui-assets.md
+  docs/en/docs/tutorial/body-multiple-params.md
+  docs/en/docs/tutorial/debugging.md
+  docs/en/docs/tutorial/middleware.md
+  docs/en/docs/tutorial/path-params-numeric-validations.md
+  docs/en/docs/tutorial/query-params-str-validations.md
+  docs/en/docs/tutorial/sql-databases.md
+
+========
+commit 4c175319f5ddfa60fb9b0673586f619ae9573e01
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 9b1234d7d03082ca49fc048bbc53bbe3d679ec34
+date: 2025-09-20
+message:
+  📝 Update prompts and German translation (#14015)
+  
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+  Co-authored-by: Sebastián Ramírez <tiangolo@gmail.com>
+files (112):
+  docs/de/docs/about/index.md
+  docs/de/docs/advanced/additional-responses.md
+  docs/de/docs/advanced/additional-status-codes.md
+  docs/de/docs/advanced/advanced-dependencies.md
+  docs/de/docs/advanced/async-tests.md
+  docs/de/docs/advanced/behind-a-proxy.md
+  docs/de/docs/advanced/custom-response.md
+  docs/de/docs/advanced/dataclasses.md
+  docs/de/docs/advanced/events.md
+  docs/de/docs/advanced/generate-clients.md
+  docs/de/docs/advanced/index.md
+  docs/de/docs/advanced/middleware.md
+  docs/de/docs/advanced/openapi-callbacks.md
+  docs/de/docs/advanced/openapi-webhooks.md
+  docs/de/docs/advanced/path-operation-advanced-configuration.md
+  docs/de/docs/advanced/response-change-status-code.md
+  docs/de/docs/advanced/response-cookies.md
+  docs/de/docs/advanced/response-directly.md
+  docs/de/docs/advanced/response-headers.md
+  docs/de/docs/advanced/security/http-basic-auth.md
+  docs/de/docs/advanced/security/index.md
+  docs/de/docs/advanced/security/oauth2-scopes.md
+  docs/de/docs/advanced/settings.md
+  docs/de/docs/advanced/sub-applications.md
+  docs/de/docs/advanced/templates.md
+  docs/de/docs/advanced/testing-dependencies.md
+  docs/de/docs/advanced/testing-events.md
+  docs/de/docs/advanced/testing-websockets.md
+  docs/de/docs/advanced/using-request-directly.md
+  docs/de/docs/advanced/websockets.md
+  docs/de/docs/advanced/wsgi.md
+  docs/de/docs/alternatives.md
+  docs/de/docs/async.md
+  docs/de/docs/benchmarks.md
+  docs/de/docs/deployment/cloud.md
+  docs/de/docs/deployment/concepts.md
+  docs/de/docs/deployment/docker.md
+  docs/de/docs/deployment/https.md
+  docs/de/docs/deployment/index.md
+  docs/de/docs/deployment/manually.md
+  docs/de/docs/deployment/server-workers.md
+  docs/de/docs/deployment/versions.md
+  docs/de/docs/environment-variables.md
+  docs/de/docs/fastapi-cli.md
+  docs/de/docs/features.md
+  docs/de/docs/help-fastapi.md
+  docs/de/docs/history-design-future.md
+  docs/de/docs/how-to/conditional-openapi.md
+  docs/de/docs/how-to/configure-swagger-ui.md
+  docs/de/docs/how-to/custom-docs-ui-assets.md
+  [... 62 more files]
+
+========
+commit d2da9e8e46042d5358feb5944044972e7e894ee6
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit fe4542279d59bb5a74ac5b4c84e8edf0efb9ef5b
+date: 2025-09-20
+message:
+  🚨 Install pydantic.mypy plugin (#14081)
+files (2):
+  fastapi/security/api_key.py
+  pyproject.toml
+
+========
+commit c8a29944f4404f16a6ee2feb98bf456af059dd56
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 11d424c3dc4e7feb2fcf8be32957bf3951a07e44
+date: 2025-09-20
+message:
+  ✅ Simplify tests for response_model (#14062)
+files (4):
+  tests/test_tutorial/test_response_model/test_tutorial003.py
+  tests/test_tutorial/test_response_model/test_tutorial003_04.py
+  tests/test_tutorial/test_response_model/test_tutorial003_04_py310.py
+  tests/test_tutorial/test_response_model/test_tutorial003_py310.py
+
+========
+commit 651603cb37d728f4b814ce7b160354546b8d6a04
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 744736af9c5c4d422c8f46f5b6f289abded0d11b
+date: 2025-09-20
+message:
+  📝 Remove outdated formatting from `path-params-numeric-validations.md` for languages `en`, `es` and `uk`. (#14059)
+files (3):
+  docs/en/docs/tutorial/path-params-numeric-validations.md
+  docs/es/docs/tutorial/path-params-numeric-validations.md
+  docs/uk/docs/tutorial/path-params-numeric-validations.md
+
+========
+commit 73841b9976ded9858e4a2e1c8f0584e47c8e7dcb
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit c831cdbde22e2dbaae8bcac4544a5556a5a04b5e
+date: 2025-09-20
+message:
+  🐛 Fix `inspect.getcoroutinefunction()` can break testing with `unittest.mock.patch()` (#14022)
+files (2):
+  fastapi/dependencies/utils.py
+  fastapi/routing.py
+
+========
+commit d2f6b92a83eda19c3a070fd834a773cd0ba27e6a
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 5fef4d199b30d53057fd3cd6f78e149bd857d1bc
+date: 2025-09-20
+message:
+  ✅ Enable test case for duplicated headers in `test_tutorial/test_header_params/test_tutorial003.py` (#13864)
+  
+  Co-authored-by: amogha-rao <amogha.rao@cloudera.com>
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+files (1):
+  tests/test_tutorial/test_header_params/test_tutorial003.py
+
+========
+commit 14168b43eb9342adcaa77f156a4e0600bcabb4f5
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit bc5013cd56c1be81aca9b60f43c189c1d05b499a
+date: 2025-09-20
+message:
+  ✨ Add OpenAPI `external_docs` parameter to `FastAPI` (#13713)
+  
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+files (4):
+  fastapi/applications.py
+  fastapi/openapi/utils.py
+  tests/main.py
+  tests/test_application.py
+
+========
+commit 243f012fd0b3c52e4b6505f04bcfc9f7532c1444
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 9ac56c70f214fd02fc82eccaf4c7da3dfa380f9c
+date: 2025-09-20
+message:
+  🐛 Reenable `allow_arbitrary_types` when only 1 argument is used on the API endpoint (#13694)
+  
+  Co-authored-by: Sofie Van Landeghem <svlandeg@users.noreply.github.com>
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+files (2):
+  fastapi/dependencies/utils.py
+  tests/test_compat.py
+
+========
+commit 21aa9d3719ccd4685844e86a58d162db09a2f415
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit c2c6049b8f021a5a0576599ed36af930490173b2
+date: 2025-09-20
+message:
+  ♻️ Create `dependency-cache` dict in `solve_dependencies` only if `None` (don't re-create if empty) (#13689)
+files (1):
+  fastapi/dependencies/utils.py
+
+========
+commit 0358d3eab5bd27c4d71f9adb6a8e91184e936f5e
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 8ede27223e48386b4cc97302eea0818e2e767187
+date: 2025-09-20
+message:
+  ✨ Allow array values for OpenAPI schema `type` field (#13639)
+  
+  Co-authored-by: Lukas Rajala <lukas.rajala@klarna.com>
+  Co-authored-by: dlax <denis@laxalde.org>
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+  Co-authored-by: Sebastián Ramírez <tiangolo@gmail.com>
+files (3):
+  fastapi/openapi/models.py
+  tests/test_custom_schema_fields.py
+  tests/test_openapi_schema_type.py
+
+========
+commit 60213f5a31f9af8685d6dc33c547c0828d2bbcab
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit cd2e1e43bd6d6e1cb7226c8210191e1b55cd0e6a
+date: 2025-09-20
+message:
+  📝 Add note about Cookies and JavaScript on `tutorial/cookie-params.md` (#13510)
+  
+  Co-authored-by: svlandeg <svlandeg@github.com>
+files (1):
+  docs/en/docs/tutorial/cookie-params.md
+
+========
+commit 606a6828e713399ee8ee833d45add202081f90e0
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 2dc769b12174b0f7ad5c2ac16419fc4027ad8372
+date: 2025-09-20
+message:
+  🐛 Fix `jsonable_encoder` alters `json_encoders` of Pydantic v1 objects (#4972)
+  
+  Co-authored-by: Sebastián Ramírez <tiangolo@gmail.com>
+  Co-authored-by: Yurii Motov <yurii.motov.monte@gmail.com>
+files (2):
+  fastapi/encoders.py
+  tests/test_jsonable_encoder.py
+
+========
+commit 03123c00f1a91586b3db7f379ac69b359fa002e1
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 86e515784dd6ac6beaa1d0cc4c696c15d645cd41
+date: 2025-09-20
+message:
+  🐛 Fix inconsistent processing of model docstring formfeed char with Pydantic V1 (#6039)
+  
+  Co-authored-by: pre-commit-ci[bot] <66853113+pre-commit-ci[bot]@users.noreply.github.com>
+  Co-authored-by: Yurii Motov <yurii.motov.monte@gmail.com>
+  Co-authored-by: Sebastián Ramírez <tiangolo@gmail.com>
+files (2):
+  fastapi/_compat.py
+  tests/test_get_model_definitions_formfeed_escape.py
+
+========
+commit 0bdc3ca3732e3742e094bea2b320e9774659ac38
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit b51ec36f2e442495de5e4c22ae51a8f5c44917eb
+date: 2025-09-20
+message:
+  ✨  Allow `None` as return type for bodiless responses (#9425)
+  
+  Co-authored-by: Sebastián Ramírez <tiangolo@gmail.com>
+files (2):
+  fastapi/dependencies/utils.py
+  tests/test_return_none_stringified_annotations.py
+
+========
+commit b01d5c97a09b8f4f95b9e9b0d6bc083a23cdea20
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit f1e6f978ce10a6f9b4c668350a79462e9ac330a8
+date: 2025-09-20
+message:
+  ⚡️ Fix `default_factory` for response model field with Pydantic V1 (#9704)
+  
+  Co-authored-by: Motov Yurii <109919500+YuriiMotov@users.noreply.github.com>
+files (2):
+  fastapi/utils.py
+  tests/test_response_model_default_factory.py
+
+========
+commit a7f2dbe976bf72703376f0cd04487bfc4a849f83
+date: 2025-09-20
+message:
+  📝 Update release notes
+  
+  [skip ci]
+files (1):
+  docs/en/docs/release-notes.md
+
+========
+commit 382d083e26a28e95c731e85345c85c6dc99b08b4
+date: 2025-09-20
+message:
+  🔖 Release version 0.117.0
+files (2):
+  docs/en/docs/release-notes.md
+  fastapi/__init__.py
+
+========
+commit a84001000e59ff362e74f93b8d9a58a4309dac2d
+date: 2025-09-20
+message:
+  📝 Update release notes
+files (1):
+  docs/en/docs/release-notes.md

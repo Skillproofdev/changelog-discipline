@@ -1,0 +1,21 @@
+# Frozen C_user (secondary commit-accounting denominator) for fastapi.
+# Mechanical classifier (see bench/scoring.md, 'C_user classifier'); frozen before any generation run.
+# kept 18 of 44 commits (26 excluded as non-user-facing)
+805ab1be5b 📌 Pin `httpx` to `>=0.23.0,<1.0.0` (#14086)
+47acc62e54 🛠️ Update `docs.py generate-readme` command to remove permalinks from headers (#14055)
+a95e91e46e ⬆️ Update mypy to 1.14.1 (#12970)
+7095a11056 📝 Fix and Improve English Documentation (#14048)
+fe4542279d 🚨 Install pydantic.mypy plugin (#14081)
+11d424c3dc ✅ Simplify tests for response_model (#14062)
+744736af9c 📝 Remove outdated formatting from `path-params-numeric-validations.md` for languages `en`, `es` and 
+c831cdbde2 🐛 Fix `inspect.getcoroutinefunction()` can break testing with `unittest.mock.patch()` (#14022)
+5fef4d199b ✅ Enable test case for duplicated headers in `test_tutorial/test_header_params/test_tutorial003.py` 
+bc5013cd56 ✨ Add OpenAPI `external_docs` parameter to `FastAPI` (#13713)
+9ac56c70f2 🐛 Reenable `allow_arbitrary_types` when only 1 argument is used on the API endpoint (#13694)
+c2c6049b8f ♻️ Create `dependency-cache` dict in `solve_dependencies` only if `None` (don't re-create if empty) 
+8ede27223e ✨ Allow array values for OpenAPI schema `type` field (#13639)
+cd2e1e43bd 📝 Add note about Cookies and JavaScript on `tutorial/cookie-params.md` (#13510)
+2dc769b121 🐛 Fix `jsonable_encoder` alters `json_encoders` of Pydantic v1 objects (#4972)
+86e515784d 🐛 Fix inconsistent processing of model docstring formfeed char with Pydantic V1 (#6039)
+b51ec36f2e ✨  Allow `None` as return type for bodiless responses (#9425)
+f1e6f978ce ⚡️ Fix `default_factory` for response model field with Pydantic V1 (#9704)

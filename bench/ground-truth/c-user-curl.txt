@@ -1,0 +1,281 @@
+# Frozen C_user (secondary commit-accounting denominator) for curl.
+# Mechanical classifier (see bench/scoring.md, 'C_user classifier'); frozen before any generation run.
+# kept 278 of 334 commits (56 excluded as non-user-facing)
+e67a500841 test1117: reduce write delays
+34d694f89c SCP/SFTP: avoid busy loop after EAGAIN
+68c02e6ab7 CI: fix OpenBSD tests stall
+614313f12f system.h: remove some macros
+fae5784346 docs/examples: add ftp-delete.c
+3035b8e7a4 INSTALL.md: cygwin details and add source code link
+0b2619cb7f curl.h: make CURLSSLOPT_* symbols defined as longs
+5d9f425302 pytest: disable test_07_37 and test_07_36 with openssl's quic
+d9bebede59 pytest: adapt for runs with openssl-1.1.1
+17a669426f CI: fix zizmor 1.9.0 warnings, shellcheck verify CI shell code, fix fallouts
+f33ec60fbf tests/servers.pm: add more ways to figure out current user
+5f805eec11 tool_getparam: fix --ftp-pasv
+b42776b4f4 tool_operate: fix return code when --retry is used but not triggered
+c314759c4c pingpong: on disconnect, check for unflushed pingpong state
+0ede81dcc6 curl_path: make SFTP handle a path like /~ properly.
+1886260a95 lib: make curlx_inet_ntop()
+b530c11bfd curl.h: remove the "RESERVED" error codes
+bc7d88cc8a tests: torture: don't duplicate valgrind command
+05ffeeda0c tests: fail torture if !valgrind&threaded resolver
+ab650379a8 vauth: move auth structs to conn meta data
+a7e364df81 cmake: document OpenSSL and ngtcp2 crypto lib custom variables
+0d71b18153 windows: reduce/stop loading DLLs at runtime
+9ed34cc45b schannel: drop Windows 2000 compatibility logic
+6897aeb105 tests: drop mk-bundle exceptions
+0f500e6a9c Dockerfile: update debian:bookworm-slim Docker digest to e5865e6
+3c9d16f4b8 cmake: drop never propagated C macros
+56d5982312 build: assume `sys/socket.h`, `sys/time.h` on non-Windows (as in `curl/curl.h`)
+b761eb5add cmake: replace `cmakelint` with `cmake-lint` from `cmakelang`, fix issues
+08a3e8e19a TLS: remove support for Secure Transport and BearSSL
+3c26e6a896 libssh: de-complex myssh_statemach_act()
+f9d8ed63ed urlapi: simplify and split into sub functions
+e39b8c4819 url: fix connection lifetime checks
+b244371bf4 VERSIONS.md: update
+599bf4a271 RELEASE-PROCEDURE.md: update docs/VERSIONS
+950bd72401 pytest test_07_70, weaken early data check
+5586520745 http_ntlm: protect against null deref
+14b42c89db openssl: error on SSL_ERROR_SYSCALL
+3934431421 tidy-up: drop BearSSL and Secure Transport reference remains
+20c90ba298 lib: unify recv/send function signatures
+aea336aa23 openssl: enable readahead
+02dd471bbf libtests: make test 1503,1504,1505 use the 1502 binary
+c9460d6237 libtests: stop building the sames source multiple times
+b950c8c03f http_ntlm: remove unreachable code
+220c5d8f49 tests/libtest: simplify Makefile.inc
+1e2e808def tls: remove Curl_ssl false_start
+c257753ee9 asyn-thrdd: free the previous name before strdup'ing the new
+cbc062a7b8 http: split http_header into sub functions
+1cdac95e2e openssl: fix handling of buffered data
+2c27a67daa tests: always make bundles, adapt build and tests
+49a0c27bbc cmake: make docs depend on support files
+df1ff17f88 schannel: allow partial chains for manual peer verification
+4dabcf4c48 lib: remove superfluous setopt break for CURLOPT_SSL_FALSESTART
+924c7e15dc tidy-up: update deprecated status of some symbols/options
+2f312a14da warnless: replace `read()`/`write()` wrapper functions with macros (Windows)
+17f2a220a9 openssl: Fix openssl engines
+66d35ee5d4 lib: avoid reusing unclean connection
+984c96e307 digest: fix build with disabled digest auth
+6b016cec55 tidy-up: two comments
+639d5e0f5e tests: tidy up server main function, whitespace and README
+3186a20483 build: drop `HAVE_SYS_SOCKET_H` and `HAVE_SYS_TIME_H` macros
+ee06673296 build: sync tests unity builds between cmake and autotools
+fffec3d7e9 tests/server: drop memdebug option
+34792307ff build: drop unused variables in tests
+253e1e94c6 autotools: drop no longer necessary `--srcdir` unity options
+bb9955c865 tests/libtest: merge `MEMPTR` into `UTILS`
+2ac18d7ae4 mk-unity: include the embedded source name in the output
+cde81e4398 memdebug: include in unity batch
+6828009695 windows: fixup `fopen()` in `CURLDEBUG` builds
+739c09c8a4 tests: bundle http clients, de-dupe, enable for MSVC
+62349e45a8 multi: fix polling with pending input
+539d11297d tests/http/clients: drop hack and use `curl_setup.h` again
+1454aa17d6 http2: do not delay RST send on aborted transfer
+6270b41f92 multi: do no expire a blocked transfer
+3135ed0d84 tests: make sshserver less verbose
+9b7c488f17 tests/http/clients: move to tests/client
+9e3492690b cmake: drop passing redundant `CURL_STATICLIB` in examples and clients
+a282d89a8a cmake: drop redundant macro from test clients
+eb01ac3fc8 cmake: move `OUTPUT` argument in the `add_custom_command()` line
+a4a13c96ca build: sync build scripts between client/libtest
+af309fb17b tests/client: use `curl_mfprintf()`
+ea782134e5 autotools: simplify configuration in tests, examples
+d9b89d4fa9 cmake: sync tests scripts by using the variable `BUNDLE`
+6ef7696d12 tests/client: drop autotools logic no longer necessary
+69642330a3 cmake: sync `target_link_libraries()` order in tests more
+548873921c cmake: use `target_link_options()` when available
+8e47c8a764 build: tidy up header paths, use srcdir where possible
+9fc05357ef tests/server: make all global vars/funcs static
+35d0c047ce lib: make `curlx_wait_ms()` and use it
+916f241f2f lib: make `CURLX_SET_BINMODE()` and use it
+6c1a7541fb tftpd: use `CURLMIN()` macro
+0042770157 warnless: drop parts of the `read`/`write` preprocessor hack (Windows)
+9edd968792 easy: fix comment-documentation
+879b6075a1 test1596: let test pass after year 2036
+171b623759 cmake: build `stubgss` library for libtests to match autotools
+614febca51 lib530, 582: smoothen out minor differences
+11c211c33c build: sync curlx build variables and script
+726e7bba4c cmake: simplify handling generated `lib1521.c` in libtests
+8d270732b6 autotools: drop `$top_builddir/src` from src header path
+63381421f5 connection: eliminate member `remote_addr`
+e60103cbb8 http: explicitly ignore parsing errors for Retry-After
+0d70dfb79b xfer: manage pause bits
+aaebb45f58 tests: drop useless "nodist_SOURCES" assignments
+f9548bf20e url: fix NULL deref with bad password when no user is provided
+149d436457 test1599: verify a bad FTP password with no user
+fdf50d64b8 ftp: fix prequotes for a directory in URL
+4a686ee6b0 docs: fix documentation of connect_only 2
+3b4e84c44f ftplistparser: split parse_unix into sub functions
+0d647a8a76 tests: make `Makefile.inc` files 80 columns
+73ad54f7b0 docs: fix docs for CURLOPT_PREQUOTE after #17616
+612c5a8a2e docs: fix broken link in INSTALL.md
+17f8b1db5c docs: fix broken link in CODE_REVIEW.md
+b7c676d13f vtls: change send/recv signatures of tls backends
+ccb65643b6 cmake: omit clang-tidy on internal libs curlu and curltool
+7d8fa8276d tests: drop `BUNDLE_SRC` variable
+e3d9675924 libssh: fix incorrect return value in myssh_in_AUTH_PKEY_INIT
+84b62696d9 top-complexity: lower max allowed complexity threshold to 90
+9a2663322c curl: implement non-blocking STDIN read on Windows
+7aa8d1eea1 build: tidy up `Makefile.inc` use in lib and src
+779937f840 multi: add dirty bitset
+70779199f3 cf: replace the method get_host with query
+64fe36aaa0 tests/server/util.c: include netinet/in6.h
+bbadbd7795 docs: mention that the netrc file works without port numbers
+e29f11f2d6 tests/server: drop `memdebug.h`
+52f58ebb10 curl_get_line: make sure lines end with newline
+855acb3bb0 cmake: add target property dumper helper function
+855ae76513 tests/libtest: drop `TEST_HANG_TIMEOUT` redefinition hack
+4d4d09eb7f cmake: drop reference to future variable [ci skip]
+6a0cd4feb7 tests: make individual test sources compile cleanly
+d1f036c424 cmake: configure c-ares header directory in project root (was: lib)
+83a8818cfe h2_serverpush: fix file handle leaks reported by clang-tidy
+8128a17e71 rustls: don't try printing the not provided file
+e088e10454 cmake: replace the way clang-tidy verifies tests, fix issues found
+85bf8b19ac cmake: sync tests scripts with each other and autotools (more)
+2cdc02f49f libcurl-env.md: drop LOGNAME, USER and NTLMUSER
+aed828cc51 tests/dnsd: read config from file
+a2de3f08e3 tests/libtest: call `curlx_now_init()` for unit 1399, 2600 (Windows)
+6425ce47df tests/libtest: use `curltime` from curlx
+c7a6319698 multi: clear the dirty set of transfers no longer processing
+2636828eee tests: drop unused or redundant includes
+05382f3e78 asyn-ares: remove redundant NULL check
+63011ac638 tests: use %b64[] to base64 data
+1a70977a83 build: drop explicit curlx from hdr paths, refer headers with `curlx/` prefix
+bb50dee510 tests/server: de-dupe/merge three `sockdaemon()` clones into one
+c0cb3485fe unit1302: expand the base64 encode/decode tests
+c4f9487089 tidy-up: replace `<memdebug.h>` with `"memdebug.h"` (src, units)
+3ea0f71ffa build: stop checking for `sys/stat.h`
+8c9a9b87c2 appveyor: move old cmake from VS2008 to VS2010
+c153d9eadf cmake: check USE_WINDOWS_SSPI when adding secur32 to CURL_LIBS
+65f8253336 bufq: remove the unused Curl_bufq_unwrite function
+e80c893254 multi: xfer table/bitset, handle limits
+04e90d4814 mk-lib1521: replace `printf` with `curl_mprintf`
+db512ee267 tests/server: move memory init to `memptr.c`
+1ec0da0149 tests: constify, make consts static
+f4649425f2 build: fix libcurltool with cmake and tunits, related tidy-ups
+26326c5297 build: stubgss tidy-ups (in tests)
+7ba58cf89c autotools: drop headers from src mk-unity rules (fixup)
+40dcf5567c docs: reflect that delimiter-separated capath is only OpenSSL
+4c5672774f runtests.pl: fix sprintf() using one too many %s
+b5593a6fe0 urlapi: use uppercase hex encoding
+d22057d78b lib: address singleuse issues
+6c85579c84 cmake: enable soversion by default for OpenHarmony OS
+4914c2177e autotools: detect and link `brotlicommon` library for brotli
+83baac43a8 curl: improve non-blocking STDIN performance
+53c88435d8 build: split `.c` and `.h` file lists in tests
+73c548e101 autotools: drop redundant `Makefile.inc` from `EXTRA_DIST` in src
+1679802b3a tests: use %b64[] to base64 data in 2056, 2057
+f37d5f42f2 tests: fix `BUNDLE` variable references in `Makefile.am`
+2a9dfe275d http: fix build with cookies and HSTS disabled
+7b0b03c057 runtests: fix `LD_PRELOAD` detection for cmake-built curl binaries
+cf8c0e9cbd curl-config: fix whitespace in usage text
+86eb054286 VULN-DISCLOSURE-POLICY: exclude not installed software
+d4983ffc13 bufq: change read/write signatures
+344ccb077c tests/libtest: drop a checksrc exception
+3f36e1e502 lib2082: drop `typedef struct`
+081e78b023 lib: replace scache no-op macros with `#ifdef`
+f9656445ba checksrc: reduce exceptions, apply again to curlx
+d2a408587a cmake: fix generator expression in docs/examples
+0b98f596c8 firefox-db2pem: avoid use of eval in script
+ff15eef2d6 VULN-DISCLOSURE-POLICY: all reports should be disclosed
+21ecc7e376 cf-socket: make socket data_pending a nop
+a29133e909 multi: remove careful bounds check as coverity says it is not needed
+d553f7e9f0 docs/CONTRIBUTE: fix broken link
+a3787f98ac lib: drop two interim macros in favor of native libcurl API calls
+c9bb9cd165 unit tests: extract "private" prototypes at build time
+73840836a5 tests: move GSS-API dynamic stub into debug-mode libcurl
+b2ca61a0ac curlinfo: provide the 'digest' feature
+31a7905ce1 easygetopt: fix curl logo in header comment
+412a370ab6 Dockerfile: update debian:bookworm-slim Docker digest to 6ac2c08
+dc28bb86c1 appveyor: drop VS2008 CI job, move OpenSSL 1.0.2 to VS2010
+dc263e15e1 VULN-DISCLOSURE-POLICY: minor language polish
+cd9d791651 CURLSHOPT_SHARE.md: mention multi-threading requires callbacks
+ab667c73a4 CI: skip CI builds that just touch Dockerfile
+24c91d999e cmake/FindGSS: fix processing C header path options
+a88907fd96 cmake/FindGSS: initialize result variables
+7ad985cad5 tests/unit: hook up unitprotos to the `units-clang-tidy` target
+5fb10b5476 tool1621: drop unused internal libcurl headers
+b2c9e5ea10 cmake: gather options recursively in `curl_add_clang_tidy_test_target`
+42fdc65a98 cmake: fix `curl_add_clang_tidy_test_target` when no `-D` option
+e022da0e83 openssl: fix pkcs11 provider available check
+bed49a0462 test1499: verify two chunked responses on reused connection
+d9c2d4bc10 docs: warn about lifetime in CURLOPT_CLOSESOCKET*
+5af2457848 lib: fix unused parameter/function compiler warnings
+e54c80b397 cmake: `curl_add_clang_tidy_test_target` tidy-ups
+a1449aa704 os400: upgrade ILE/RPG bindings with latest definitions.
+9b61f81149 tests/http/requirements: remove multipart
+beb64e6f3f tests: make all names < 75 characters long
+ed3a482cd1 memdebug.h: fix whitespace/indentation
+822e47cdce memdebug.h: #undef `fclose` before defining it
+cbf261e2de rustls: apply memory function overrides, fixing an ECH buffer free
+9e17d281bf curl_memory.h: fix to undefine `accept4`
+26f3ee25a4 ws: drop redundant `CURL_EXTERN` from function definitions
+05263820e5 memdebug.h: eliminate global macro `CURL_MT_LOGFNAME_BUFSIZE`
+81693c77be unit3214: verify struct sizes
+2db8ae480f quic: implement CURLINFO_TLS_SSL_PTR
+4ccf3a31f5 ngtcp2: fix coverity warning about result handling
+51f933801e scorecard: flame graphs and documentation
+790153c927 docs,tests: fix english grammar "allow to" -> "allow <something> to"
+f048546c87 libssh2: remove use of 'initialised' for cleanup
+7d73c712f0 curl.h: make CURL_IPRESOLVE_* symbols defined as longs
+ef2ccf862f memory: stop overriding unused `wcsdup()`/`_wcsdup()` system functions
+172ca3bba9 memory: tidy up `_tcsdup()` override
+9ff2127105 CI: sync curl download command-line options
+8724306e78 runtests: support memory-limits per test
+b270fec68d quiche: fix missing include of url.h
+ac8271d020 libssh: fix readdir issues
+6654e770ce KNOWN_BUGS: 10.2 Does not acknowledge getaddrinfo sorting policy
+fa0ed1fe4f examples: beef up websocket.c
+8afb623bdd windows: drop redundant `curl_wcsdup_callback` callback
+454395ba1e curl_osslq: fix missing include of url.h
+9db9137066 tests: fix 1301, 1308 to fail on error
+784c17b7d9 tests: move `curlcheck.h` to libtest as `unitcheck.h`
+a47695db33 test1499, 1599: use `%LOGDIR`
+897633eb21 docs: mention the as-is concept generically
+7ed9dac2f9 libtests: more header tidy-ups
+20ef31a751 projects/build-openssl.bat: remove
+51369ae78b http2: fix var types in is_alive() implementations
+74a94e699a socks: fix query when filter context is null
+695eee432f h3: fix query of concurrent streams
+d516628d14 curl: unify pointer names to global config
+f0b8137c1c curl: remove the global argument from many functions
+88ff396549 checksrc-all: rewrite in Perl, remove `checksrc.bat`
+55509b045b test1175: fix to run, and fix documentation issues detected
+202f0752ea test1222: fix for out-of-tree and no-libcurl-manual builds
+8eab2b7086 tidy-up: whitespace
+ddcfd2d511 tidy-up: whitespace (more in Perl)
+368ba4e13f tidy-up: drop redundant `#ifdef` before `#undef`
+886389dc01 lib: stop `time()` debug overrides at the end of source in altsvc, hsts
+75395eb003 scripts: fix to quote the copyright email address
+c6b2d3d911 connect: drop unused struct member
+e23ba71269 lib/vtls: prefer rustls-ffi ciphersuite name API
+308922ed04 lib/vtls: prefer ciphersuite to cipher in msgs
+d85b5d2656 lib/vtls: log rustls negotiated KEX group name
+b234da49b6 docs: note SSLS-EXPORT feature in -ssl-sessions doc
+c23f81e5b2 docs: sync -tls-earlydata support w/ CURLOPT_SSL_OPTIONS
+dac8c83ab4 tool_paramhelp: fix language in comments
+b1fb8da0fa wolfssl: add support for ML_KEM hybrids
+99f0ebc508 libcurl.m4: fix indentation
+826a32dff3 altsvc: accept 'clear' without semicolon as well
+96294df02a tests: raise two memory limits
+f5a44e1549 top-complexity: also output average complexity
+af81e8fe5f VULN-DISCLOSURE-POLICY.md: 7 days embargo is max
+245783338c runner.pm: use `dirname()` in `singletest_prepare()`
+2f3890baaf config-win32: fix default targets, shorten macro logic
+674ad27f77 http/3: report handshake with version and cipher as for TCP connections
+e9ae1bd404 connection: clarify `transport`
+3222eabe18 tidy-up: whitespace/indent
+c680aa11af genserv.pl: fix newline in usage text
+464fc67fbe test1706: pass include directory to `managen` for out-of-tree builds
+8535068c24 config-win32: fix to set target version early
+e507f9347a test3207: allow more allocations
+4b86d369b6 DEPRECATE.md: add VS2005 removal to the list
+c538bf5419 ldap: initial support for --with-ldap option
+272ec86925 ldap: avoid automake caching issues with LDAP library names
+ab03ea99a3 ldap: If ldap-lib is sufficient, add it to LIBS.
+b027a18456 configure: order LDAP after the SSL libraries
+4910ee0dc3 ci: fix ldap install location and add renovate rule for openldap
+4ed1c14545 autotools: stop checking for the `pw32` platform
+566428160b THANKS: new contributors in 8.15.0
